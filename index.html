@@ -132,6 +132,13 @@
 
     #map.add-mode { cursor: crosshair; }
 
+    /* Set-spread mode: markers ignore the pointer so the click lands on the map. */
+    #map.spread-mode .leaflet-marker-icon { pointer-events: none; }
+    #map.spread-mode { cursor: crosshair; }
+    body:not(.show-spread) .spread-field { display: none; }
+    .tree-popup .set-spread-link { color: #2a7ae2; text-decoration: none; font-size: 12px; margin-left: 4px; }
+    .tree-popup .set-spread-link:hover { text-decoration: underline; }
+
     #map-dim {
       display: none;
       position: absolute;
@@ -819,6 +826,8 @@
     .tree-popup .links > span, .tree-popup .links .feedback-link { white-space: nowrap; }
     .tree-popup .links a { color: #2a7ae2; text-decoration: none; }
     .tree-popup .links a:hover { text-decoration: underline; }
+    /* Icon is no taller than the text, so the row height doesn't change. */
+    .tree-popup .link-icon { height: 1em; width: auto; vertical-align: -0.12em; margin-right: 3px; }
 
     .tag-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 4px; }
     .tag-pill {
@@ -1448,6 +1457,10 @@
           <input type="checkbox" id="filter-show-labels" onchange="updateLabels()">
           Show labels
         </label>
+        <label class="checkbox-item">
+          <input type="checkbox" id="filter-show-spread" onchange="onShowSpreadChange()">
+          Show spread &amp; height
+        </label>
       </div>
     </div>
 
@@ -1612,6 +1625,16 @@
         <label>Condition
           <input name="condition" id="edit-tree-condition-input" placeholder="e.g. Good">
         </label>
+        <div class="add-tree-year-row spread-field">
+          <label>Spread (m)
+            <span class="field-hint">Canopy diameter</span>
+            <input name="spread" type="text" inputmode="decimal" placeholder="e.g. 12.5">
+          </label>
+          <label>Height (m)
+            <span class="field-hint">To the top of the crown</span>
+            <input name="height" type="text" inputmode="decimal" placeholder="e.g. 18">
+          </label>
+        </div>
       </div>
       <div class="add-tree-more-row">
         <button type="button" id="btn-edit-more-fields" onclick="toggleEditMoreFields()">+ More fields&hellip;</button>
@@ -2086,6 +2109,8 @@
   // ── COLOUR MAP ───────────────────────────────────────────────────────────────
   function hsl(h, s, l) { return `hsl(${h},${s}%,${l}%)`; }
 
+  let treeColourMap = new Map(); // species → marker colour, set by loadData
+
   // Assigns a distinct hue to each genus (first word of scientific name).
   // Species and cultivars within a genus get a lightness ramp of the same hue.
   // Hues are distributed evenly around the wheel with a 30° offset so the first
@@ -2298,6 +2323,10 @@
     return tree['Scientific name'] || tree['Common name'] || '(unknown)';
   }
 
+  // Google Maps pin (2020), from Wikimedia Commons:
+  // https://commons.wikimedia.org/wiki/File:Google_Maps_icon_(2020).svg
+  const GMAPS_ICON = '<svg class="link-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92.3 132.3" aria-hidden="true"><path fill="#1a73e8" d="M60.2 2.2C55.8.8 51 0 46.1 0 32 0 19.3 6.4 10.8 16.5l21.8 18.3L60.2 2.2z"/><path fill="#ea4335" d="M10.8 16.5C4.1 24.5 0 34.9 0 46.1c0 8.7 1.7 15.7 4.6 22l28-33.3-21.8-18.3z"/><path fill="#4285f4" d="M46.2 28.5c9.8 0 17.7 7.9 17.7 17.7 0 4.3-1.6 8.3-4.2 11.4 0 0 13.9-16.6 27.5-32.7-5.6-10.8-15.3-19-27-22.7L32.6 34.8c3.3-3.8 8.1-6.3 13.6-6.3"/><path fill="#fbbc04" d="M46.2 63.8c-9.8 0-17.7-7.9-17.7-17.7 0-4.3 1.5-8.3 4.1-11.3l-28 33.3c4.8 10.6 12.8 19.2 21 29.9l34.1-40.5c-3.3 3.9-8.1 6.3-13.5 6.3"/><path fill="#34a853" d="M59.1 109.2c15.4-24.1 33.3-35 33.3-63 0-7.7-1.9-14.9-5.2-21.3L25.6 98c2.6 3.4 5.3 7.3 7.9 11.3 9.4 14.5 6.8 23.1 12.8 23.1s3.4-8.7 12.8-23.2"/></svg>';
+
   function buildPopup(tree) {
     // Returns a line "Label: <b>Value</b> suffix" or '' if value is empty.
     const row = (label, value, suffix = '') =>
@@ -2371,11 +2400,26 @@
     };
     html += pillRow('Form',         tree['Form'],      tagPill);
     html += pillRow('Condition',    tree['Condition'], conditionPill);
+    // Spread and Height rows (only while "Show spread & height" is on): the
+    // values for everyone, plus "Set spread" on enrolled devices, even when
+    // there's no spread yet.
+    if (spreadOn()) {
+      const sp = (tree['Spread'] || '').toString().trim();
+      const canSet = canContribute() && tree['Ref'];
+      if (sp || canSet) {
+        html += `<div class="prop"><b>Spread:</b> ${sp ? `<span>${esc(sp)} m</span>` : ''}` +
+          (canSet ? `<a href="#" class="set-spread-link" onclick="startSpreadMode('${treeRef}'); return false;">Set spread</a>` : '') +
+          `</div>`;
+      }
+      const ht = (tree['Height'] || '').toString().trim();
+      if (ht) html += row('Height', ht, /^\d+(\.\d+)?$/.test(ht) ? 'm' : '');
+    }
     html += row('Notes',            tree['Notes']);
 
     const monthVals = (tree['Months (Seasonal interest)'] || '').split(',').map(m => m.trim()).filter(Boolean);
     if (monthVals.length) {
-      html += `<div class="prop"><b>Seasonal interest:</b> <span>${esc(monthVals.join(', '))}</span></div>`;
+      const monthPill = m => `<span class="tag-pill" style="background:#eef0f2;color:#4a5560">${esc(m)}</span>`;
+      html += `<div class="prop"><b>Seasonal interest:</b><div class="tag-pills">${monthVals.map(monthPill).join('')}</div></div>`;
     }
 
     const tags = parseTags(tree['Tags']);
@@ -2384,18 +2428,16 @@
     html += row('Number',           tree['Number']);
 
     const links = [];
-    if (tree['Wikipedia link'])  links.push(`<a href="${tree['Wikipedia link']}"  target="_blank" rel="noopener">Wikipedia</a>`);
-    if (tree['TSO link'])        links.push(`<a href="${tree['TSO link']}"        target="_blank" rel="noopener">TSO</a>`);
+    if (tree['Wikipedia link'])  links.push(`<a href="${tree['Wikipedia link']}"  target="_blank" rel="noopener" title="Wikipedia">Wiki</a>`);
+    if (tree['TSO link'])        links.push(`<a href="${tree['TSO link']}"        target="_blank" rel="noopener" title="Trees and Shrubs Online">TSO</a>`);
     if (tree['Identification link']) {
       tree['Identification link'].split(',').map(u => u.trim()).filter(Boolean).forEach(url => {
-        links.push(`<a href="${url}" target="_blank" rel="noopener">ID</a>`);
+        links.push(`<a href="${url}" target="_blank" rel="noopener" title="Help with identification">ID</a>`);
       });
     }
-    if (tree['Google Maps link']) {
-      links.push(`<a href="${tree['Google Maps link']}" target="_blank" rel="noopener">Google Maps</a>`);
-    } else if (tree['Latitude'] && tree['Longitude']) {
-      links.push(`<a href="https://maps.google.com/?q=${tree['Latitude']},${tree['Longitude']}" target="_blank" rel="noopener">Google Maps</a>`);
-    }
+    const mapsHref = tree['Google Maps link']
+      || (tree['Latitude'] && tree['Longitude'] ? `https://maps.google.com/?q=${tree['Latitude']},${tree['Longitude']}` : '');
+    if (mapsHref) links.push(`<a class="gmaps-link" href="${mapsHref}" target="_blank" rel="noopener" title="Open in Google Maps">${GMAPS_ICON}Map</a>`);
     const ref = tree['Ref'] || '';
     const formId = `ff-${ref.replace(/\./g, '-')}`;
     const sciName = (tree['Scientific name'] || '').replace(/'/g, '&#39;');
@@ -2605,10 +2647,12 @@
     { key: 'hedgeForm',     label: 'Exclude Form: Hedge',     match: t => tagKey(t['Form']) === 'hedge',
       conflictsWhen: () => [...document.querySelectorAll('.filter-form:checked')].some(cb => tagKey(cb.value) === 'hedge') },
   ];
-  const excludeFilters = { deadCondition: true, shrubForm: false, bushForm: false, hedgeForm: false };
-  try {
-    Object.assign(excludeFilters, JSON.parse(localStorage.getItem(EXCLUDE_FILTERS_KEY) || '{}'));
-  } catch (e) {}
+  // Every page load starts from these defaults (Dead excluded). The choice
+  // used to be saved in localStorage, which let an old "untick" (including
+  // the automatic one when filtering on Condition: Dead) stick forever.
+  const EXCLUDE_DEFAULTS = { deadCondition: true, shrubForm: false, bushForm: false, hedgeForm: false };
+  const excludeFilters = { ...EXCLUDE_DEFAULTS };
+  try { localStorage.removeItem(EXCLUDE_FILTERS_KEY); } catch (e) {}
 
   // Whether a tree is currently hidden from the tree-count total by a
   // "Refine tree count" exclude setting (e.g. the default Exclude Dead).
@@ -2663,16 +2707,13 @@
   }
 
   function applyFilters() {
-    let excludeChanged = false;
     EXCLUDE_OPTIONS.forEach(opt => {
       if (excludeFilters[opt.key] && opt.conflictsWhen?.()) {
         excludeFilters[opt.key] = false;
         const cb = document.getElementById(`exclude-opt-${opt.key}`);
         if (cb) cb.checked = false;
-        excludeChanged = true;
       }
     });
-    if (excludeChanged) localStorage.setItem(EXCLUDE_FILTERS_KEY, JSON.stringify(excludeFilters));
     let count = 0;
     markers.forEach((marker, tree) => {
       const show = matchesFilters(tree);
@@ -2689,6 +2730,7 @@
       `<span id="tree-count-number">${count}</span> tree${count !== 1 ? 's' : ''} shown`;
     if (document.getElementById('tree-count-modal')?.classList.contains('open')) updateTreeCountModal();
     updateLabels();
+    updateSpreadCircles();
   }
 
   function updateLabels() {
@@ -2730,6 +2772,7 @@
     if (document.getElementById('filter-hide-self-sown')?.checked) params.set('hidesselfsown', '1');
     if (document.getElementById('filter-non-native')?.checked) params.set('nonnative', '1');
     if (document.getElementById('filter-show-labels').checked) params.set('showlabels', '1');
+    if (spreadOn()) params.set('spread', '1');
     const month = getSelectedMonth();
     if (month) params.set('month', month);
     if (map.hasLayer(baseLayers['Satellite'])) params.set('satellite', '1');
@@ -2799,6 +2842,7 @@
     }
     if (params.get('satellite')   === '1') { baseLayers['Street map'].remove(); baseLayers['Satellite'].addTo(map); }
     if (params.get('showlabels') === '1') document.getElementById('filter-show-labels').checked = true;
+    if (params.get('spread') === '1') { document.getElementById('filter-show-spread').checked = true; onShowSpreadChange(); }
     applyFilters();
   }
 
@@ -2806,11 +2850,18 @@
     document.getElementById('filter-sci').selectedIndex   = 0;
     document.getElementById('filter-common').selectedIndex = 0;
     document.getElementById('filter-short').selectedIndex  = 0;
-    document.querySelectorAll('.filter-tag, .filter-condition, .filter-form, #filter-photo, #filter-no-photo, #filter-non-native, #filter-hide-self-sown')
+    document.querySelectorAll('.filter-tag, .filter-condition, .filter-form, #filter-photo, #filter-no-photo, #filter-non-native, #filter-hide-self-sown, #filter-show-spread')
       .forEach(el => { el.checked = false; });
     document.querySelectorAll('#filter-months input').forEach(cb => { cb.checked = false; });
     document.querySelectorAll('.month-btn').forEach(el => el.classList.remove('selected'));
     closeSearchFilter();
+    Object.assign(excludeFilters, EXCLUDE_DEFAULTS);
+    EXCLUDE_OPTIONS.forEach(opt => {
+      const cb = document.getElementById(`exclude-opt-${opt.key}`);
+      if (cb) cb.checked = excludeFilters[opt.key];
+    });
+    cancelSpreadMode();
+    onShowSpreadChange();
     applyFilters();
   }
 
@@ -2850,7 +2901,6 @@
         `<span id="exclude-text-${opt.key}"></span>`;
       row.querySelector('input').onchange = (e) => {
         excludeFilters[opt.key] = e.target.checked;
-        localStorage.setItem(EXCLUDE_FILTERS_KEY, JSON.stringify(excludeFilters));
         applyFilters();
       };
       container.appendChild(row);
@@ -3102,9 +3152,23 @@
       const prevRefCol = headers.indexOf('Prev Ref');
       const refCol = headers.indexOf('Ref');
       if (prevRefCol === -1 || refCol === -1) return null;
-      for (const row of rows.slice(1)) {
-        if (parseFloat(row[prevRefCol]) === target) return row[refCol];
+      // Normally one lookup is enough (see above). But follow the chain of
+      // moves anyway, in case an earlier row's 'Ref' wasn't forward-rewritten
+      // (the rewrite used to compare Refs as text only, so it could miss a
+      // Ref stored as a number, e.g. 48098.2141 vs "48098.21410").
+      // `seen` stops a loop if a tree was moved back to an earlier position.
+      const moves = rows.slice(1).map(r => [parseFloat(r[prevRefCol]), r[refCol]]);
+      const seen = new Set([target]);
+      let current = null, key = target;
+      for (;;) {
+        const hit = moves.find(([prev]) => prev === key);
+        if (!hit) break;
+        current = hit[1];
+        key = parseFloat(current);
+        if (isNaN(key) || seen.has(key)) break;
+        seen.add(key);
       }
+      if (current) return current;
     } catch (err) {
       console.warn('Could not resolve stale tree ref:', err);
     }
@@ -3171,6 +3235,7 @@
       });
 
     const colourMap = buildColourMap(trees);
+    treeColourMap = colourMap;
     const bounds = [];
 
     for (const marker of markers.values()) map.removeLayer(marker);
@@ -3828,6 +3893,143 @@
     toast.innerHTML = '';
   }
 
+  // ── TREE SPREAD ───────────────────────────────────────────────────────────────
+  const SPREAD_MAX_RADIUS_M = 15; // i.e. a 30 m maximum spread
+  map.createPane('spreadPane');
+  map.getPane('spreadPane').style.zIndex = 390; // under overlays (400) and markers (600)
+  map.getPane('spreadPane').style.pointerEvents = 'none';
+  const spreadLayer = L.layerGroup().addTo(map);
+  let spreadTarget = null; // { tree, marker, circle, centre } while setting spread
+
+  function spreadOn() {
+    return !!document.getElementById('filter-show-spread')?.checked;
+  }
+
+  function markerFor(ref) {
+    let hit = null;
+    markers.forEach((m, t) => { if (!hit && t['Ref'] === ref) hit = { tree: t, marker: m }; });
+    return hit;
+  }
+
+  function markerColour(tree) {
+    if (tagKey(tree['Condition']) === 'dead') return '#888888';
+    return treeColourMap.get(tree['Scientific name']) || '#888888';
+  }
+
+  function updateSpreadCircles() {
+    spreadLayer.clearLayers();
+    if (!spreadOn()) return;
+    markers.forEach((marker, tree) => {
+      const d = parseFloat(tree['Spread']);
+      if (!(d > 0) || !map.hasLayer(marker)) return;
+      const colour = markerColour(tree);
+      L.circle(marker.getLatLng(), {
+        radius: d / 2, pane: 'spreadPane', interactive: false,
+        color: colour, weight: 1, opacity: 0.7, fillColor: colour, fillOpacity: 0.2
+      }).addTo(spreadLayer);
+    });
+  }
+
+  function onShowSpreadChange() {
+    document.body.classList.toggle('show-spread', spreadOn());
+    if (!spreadOn()) cancelSpreadMode();
+    // Popups are built once per marker, so rebuild them for the new rows.
+    markers.forEach((marker, tree) => marker.setPopupContent(buildPopup(tree)));
+    updateSpreadCircles();
+  }
+
+  function startSpreadMode(ref) {
+    if (!canContribute()) return;
+    const hit = markerFor(ref);
+    if (!hit) return;
+    cancelSpreadMode();
+    const { tree, marker } = hit;
+    marker.closePopup();
+    const colour = markerColour(tree);
+    const centre = marker.getLatLng();
+    const circle = L.circle(centre, {
+      radius: 0.01, pane: 'spreadPane', interactive: false,
+      color: colour, weight: 2, opacity: 0.9, fillColor: colour, fillOpacity: 0.3
+    }).addTo(map);
+    spreadTarget = { tree, marker, circle, centre };
+    map.dragging.disable();
+    document.getElementById('map').classList.add('spread-mode');
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const toast = document.getElementById('add-toast');
+    toast.innerHTML = `${touch ? 'Drag to' : 'Click on'} the edge of the tree canopy to set spread` +
+      ` <span id="spread-readout"></span> &nbsp; <a href="#" id="spread-cancel" style="color:#fff;text-decoration:underline">Cancel</a>`;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    document.getElementById('spread-cancel').onclick = (ev) => { ev.preventDefault(); cancelSpreadMode(); };
+  }
+
+  // Radius (m) from the tree to a point, capped at the maximum.
+  function spreadRadiusTo(latlng) {
+    return Math.min(map.distance(spreadTarget.centre, latlng), SPREAD_MAX_RADIUS_M);
+  }
+
+  function previewSpread(latlng) {
+    const r = spreadRadiusTo(latlng);
+    spreadTarget.circle.setRadius(Math.max(r, 0.01));
+    const el = document.getElementById('spread-readout');
+    if (el) el.textContent = `· ${(Math.round(r * 2 * 10) / 10).toFixed(1)} m`;
+  }
+
+  function cancelSpreadMode() {
+    if (!spreadTarget) return;
+    map.removeLayer(spreadTarget.circle);
+    spreadTarget = null;
+    map.dragging.enable();
+    document.getElementById('map').classList.remove('spread-mode');
+    const toast = document.getElementById('add-toast');
+    toast.classList.remove('show');
+    toast.innerHTML = '';
+  }
+
+  async function finishSpreadMode(latlng) {
+    if (!spreadTarget) return;
+    const { tree, marker } = spreadTarget;
+    const spread = String(Math.round(spreadRadiusTo(latlng) * 2 * 10) / 10);
+    cancelSpreadMode();
+    if (!(parseFloat(spread) > 0)) { showToast('Spread not set: click further from the tree.'); return; }
+    const previous = tree['Spread'];
+    tree['Spread'] = spread;
+    updateSpreadCircles();
+    showToast(`Saving spread: ${(+spread).toFixed(1)} m…`);
+    try {
+      await postToScript({ action: 'editTree', token: readContributorToken(), ref: tree['Ref'], spread, tree: treeLabel(tree) });
+      marker.setPopupContent(buildPopup(tree));
+      showToast(`Spread set to ${(+spread).toFixed(1)} m`);
+    } catch (err) {
+      tree['Spread'] = previous;
+      updateSpreadCircles();
+      showToast('Failed to save spread: ' + err.message);
+    }
+  }
+
+  // Follow the cursor (or a dragging finger) while setting spread. A touch
+  // sets it when the finger lifts; a mouse sets it on click (map click handler).
+  (() => {
+    const container = map.getContainer();
+    let touchActive = false;
+    container.addEventListener('pointerdown', (e) => {
+      if (!spreadTarget || e.pointerType === 'mouse') return;
+      touchActive = true;
+      previewSpread(map.mouseEventToLatLng(e));
+    });
+    container.addEventListener('pointermove', (e) => {
+      if (!spreadTarget) return;
+      if (e.pointerType !== 'mouse' && !touchActive) return;
+      previewSpread(map.mouseEventToLatLng(e));
+    });
+    container.addEventListener('pointerup', (e) => {
+      if (!spreadTarget || e.pointerType === 'mouse' || !touchActive) return;
+      touchActive = false;
+      finishSpreadMode(map.mouseEventToLatLng(e));
+    });
+    container.addEventListener('pointercancel', () => { touchActive = false; });
+  })();
+
   // ── Reposition-tree mode ─────────────────────────────────────────────────────
   let repositionTarget = null; // { ref, tree, marker } while active
 
@@ -4321,6 +4523,8 @@
     form.elements['year_planted'].value     = tree['Year planted']      || '';
     form.elements['est_year_planted'].value = tree['Est. year planted'] || '';
     form.elements['year_died'].value        = tree['Year died']         || '';
+    form.elements['spread'].value = tree['Spread'] || '';
+    form.elements['height'].value = tree['Height'] || '';
     document.getElementById('edit-tree-status').textContent = '';
     document.getElementById('btn-edit-tree-submit').disabled = false;
 
@@ -4453,6 +4657,23 @@
       tree:             sciVal || comVal || '(unknown)'
     };
 
+    if (spreadOn()) {
+      for (const [key, label, eg] of [['spread', 'Spread', '12.5'], ['height', 'Height', '18']]) {
+        const raw = form.elements[key].value.trim();
+        if (raw) {
+          const v = parseFloat(raw);
+          if (!/^\d+(\.\d+)?$/.test(raw) || !(v > 0)) {
+            status.textContent = `${label} must be a number of metres, e.g. ${eg}`;
+            btn.disabled = false;
+            return;
+          }
+          payload[key] = String(Math.round(v * 10) / 10);
+        } else {
+          payload[key] = '';
+        }
+      }
+    }
+
     try {
       await postToScript(payload);
 
@@ -4471,6 +4692,8 @@
         tree['Year died']         = payload.year_died;
         tree['Form']              = payload.form_field;
         tree['Condition']         = payload.condition;
+        if (payload.spread !== undefined) tree['Spread'] = payload.spread;
+        if (payload.height !== undefined) tree['Height'] = payload.height;
 
         const popup = markers.get(tree)?.getPopup();
         if (popup) popup.setContent(buildPopup(tree));
@@ -4478,6 +4701,7 @@
         const newShort = payload.short_name || payload.sci || payload.common || ref;
         markers.get(tree)?.getTooltip()?.setContent(newShort);
         updateLabels();
+        updateSpreadCircles();
       }
 
       status.textContent = 'Saved!';
@@ -4695,6 +4919,7 @@
 
   // ── Map click handler (both copy-mode and click-map-mode) ────────────────────
   map.on('click', e => {
+    if (spreadTarget) { finishSpreadMode(e.latlng); return; }
     if (addTreeState === 'copy-mode') {
       const lat = e.latlng.lat.toFixed(7);
       const lng = e.latlng.lng.toFixed(7);
@@ -4716,6 +4941,7 @@
       const { ref, tree, marker } = repositionTarget;
       cancelReposition();
       marker.setLatLng([parseFloat(lat), parseFloat(lng)]);
+      updateSpreadCircles();
       tree['Latitude']  = lat;
       tree['Longitude'] = lng;
       postToScript({ action: 'repositionTree', token: readContributorToken(), ref, lat, lng, tree: treeLabel(tree) })
@@ -4729,6 +4955,7 @@
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    if (spreadTarget)                  { cancelSpreadMode(); return; }
     if (isInfoModalOpen())             { closeInfoModal(); return; }
     if (isHistoryPanelOpen())          { closeHistoryPanel(); return; }
     if (isPickerOpen())                { closePicker(); return; }
