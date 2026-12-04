@@ -3,6 +3,23 @@
 A plain-English look back at how the map has grown since it launched in May
 2026, for anyone curious what's changed.
 
+## December 2026
+
+- **Tree spread and height.** Turn on "Show spread & height" in Filters to
+  see each tree's canopy drawn as a circle on the map, sized to its actual
+  spread. Enrolled contributors can click "Set spread" in a tree's popup and
+  click the edge of its canopy to record it.
+- Seasonal interest months, Form, and Condition now show as neat pills in
+  the popup, and the links row is tidier – a pin icon for Google Maps, and
+  tooltips on the short link labels.
+- Added a **Short name** field directly to the "Add a tree" form, so you no
+  longer need to set one afterwards via Edit.
+- **Double-tap to zoom** now works on iPhone, not just double-clicking on
+  desktop.
+- A couple of reliability fixes: the "Exclude dead" tree-count setting no
+  longer gets stuck unticked, and shared tree links stay accurate even
+  after a tree has been repositioned more than once.
+
 ## November 2026
 
 - **No more 4-photo cap.** Add as many photos to a tree as you like – the
