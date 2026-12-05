@@ -28,6 +28,7 @@ minute or two (after a refresh).
 | **Months (Seasonal interest)** | Comma-separated month names when this tree has visible seasonal interest (e.g. `Apr, May` for blossom).        |
 | **TSO link**            | Full URL to the species' page on [Trees and Shrubs Online](https://www.treesandshrubsonline.org).                   |
 | **Wikipedia link**      | Full URL to the species' Wikipedia page. Shown as a link in the popup.                                              |
+| **iNat link**           | Full URL to this tree's observation on [iNaturalist](https://www.inaturalist.org), or to the species' page there. Shown as an *iNat* link in the popup. You can list several, comma-separated. |
 | **Identification link** | One or more comma-separated URLs that helped identify the tree, if different. E.g. [TreeGuideUK](https://www.treeguideuk.co.uk/) |
 | **Google Maps link**    | A link to the location on Google Maps. **Auto-filled by a sheet formula** — don't type into this column.            |
 

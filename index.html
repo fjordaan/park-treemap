@@ -2446,6 +2446,11 @@
     const links = [];
     if (tree['Wikipedia link'])  links.push(`<a href="${tree['Wikipedia link']}"  target="_blank" rel="noopener" title="Wikipedia">Wiki</a>`);
     if (tree['TSO link'])        links.push(`<a href="${tree['TSO link']}"        target="_blank" rel="noopener" title="Trees and Shrubs Online">TSO</a>`);
+    if (tree['iNat link']) {
+      tree['iNat link'].split(',').map(u => u.trim()).filter(Boolean).forEach(url => {
+        links.push(`<a href="${url}" target="_blank" rel="noopener" title="iNaturalist">iNat</a>`);
+      });
+    }
     if (tree['Identification link']) {
       tree['Identification link'].split(',').map(u => u.trim()).filter(Boolean).forEach(url => {
         links.push(`<a href="${url}" target="_blank" rel="noopener" title="Help with identification">ID</a>`);
