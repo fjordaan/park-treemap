@@ -2255,9 +2255,24 @@
     return `${base}=${size}`;
   }
 
+  // iNaturalist serves each photo at fixed sizes under the same path
+  // (…/photos/<id>/{square,small,medium,large,original}.<ext>), on
+  // inaturalist-open-data.s3.amazonaws.com or static.inaturalist.org. Whatever
+  // size the sheet links to, pick 'medium' (500 px) for thumbnails and 'large'
+  // (1024 px) for anything bigger, so popups stay light but the lightbox is sharp.
+  const INAT_PHOTO_RE = /(\/photos\/\d+\/)(square|thumb|small|medium|large|original)(\.[a-z]+)(\?.*)?$/i;
+  function isInatHost(host) {
+    return host === 'inaturalist-open-data.s3.amazonaws.com' || /(^|\.)inaturalist\.org$/.test(host);
+  }
+  function inatPhotoUrl(raw, size) {
+    const width = parseInt(String(size).replace(/^w/, ''), 10) || 0;
+    return raw.replace(INAT_PHOTO_RE, `$1${width && width <= 500 ? 'medium' : 'large'}$3$4`);
+  }
+
   // Resolve a photo reference from the Photos column. Two accepted forms:
-  //   • Full URL (https://…): used as-is, with size suffix applied if it is a
-  //     googleusercontent.com URL so we can request a thumbnail vs full-size.
+  //   • Full URL (https://…): used as-is, except that Google Photos
+  //     (googleusercontent.com) and iNaturalist URLs are resized so we can
+  //     request a thumbnail vs full-size.
   //   • Relative path or filename: resolved to the repo's photos/ directory via
   //     GITHUB_PHOTOS_BASE_URL. `size` is ignored for repo-hosted images.
   function resolvePhotoUrl(raw, size) {
@@ -2266,6 +2281,7 @@
       try {
         const host = new URL(raw).host;
         if (size && /googleusercontent\.com$/.test(host)) return googlePhotoUrl(raw, size);
+        if (size && isInatHost(host)) return inatPhotoUrl(raw, size);
       } catch (e) {}
       return raw;
     }
@@ -3441,7 +3457,8 @@
   function showLightboxPhoto() {
     const raw   = lbPhotos[lbIndex];
     // resolvePhotoUrl re-applies the Google Photos size suffix only when the
-    // host is googleusercontent.com; for repo-hosted URLs (raw.githubusercontent…)
+    // host is googleusercontent.com (and picks iNaturalist's 'large' size for
+    // iNaturalist URLs); for repo-hosted URLs (raw.githubusercontent…)
     // it returns the URL unchanged. Using googlePhotoUrl here directly would
     // append "=w1600" to non-Google URLs and break the request.
     const large = resolvePhotoUrl(raw, 'w1600');
