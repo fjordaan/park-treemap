@@ -22,6 +22,10 @@ whole thing off if you'd rather have a fully open map.
 > - This only controls who can **add** things. It doesn't make your
 >   map or its data private — anyone can already see everything on
 >   it, enrolled or not. See [docs/01](01-setup-google-sheet.md#12-make-the-sheet-readable-by-anyone-with-the-link).
+> - Photos show up with **no photographer name or licence attached** —
+>   the map has nowhere to display one. Make sure anyone you enrol
+>   knows to only add their own photos, or someone else's with explicit
+>   permission. See [docs/05 Photos](05-database-fields.md#photos).
 
 ## How it works in plain terms
 

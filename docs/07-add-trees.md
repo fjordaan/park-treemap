@@ -31,12 +31,15 @@ Both are fine. Both feed the same sheet.
      place accurately.
 4. Fill in the form. **Scientific name** is the most important field; the
    rest are optional and can be added later.
-5. Optionally attach up to **4 photos**. Two ways:
+5. Optionally attach **as many photos as you like**. Two ways:
    - **📁 Choose photos** — pick from your camera roll or files.
    - **📷 Take photo** — opens your camera (on mobile devices). After taking,
      it goes into the same row.
 6. Click **Submit**. The form shows the upload progress. You'll see a
    *"Submitted! Thank you."* message when the row lands in the sheet.
+
+> ⚠️ Only add photos you have the right to use — the map doesn't record a
+> photographer's name or licence anywhere. See [docs/05 Photos](05-database-fields.md#photos).
 
 The new tree won't appear on the map immediately — the map only loads from
 the sheet at page-load. Refresh after a few seconds and your tree will be
@@ -55,15 +58,19 @@ Forgot to attach photos when you first added the tree? Want to add another
 photo a few months later? Open the tree's popup and look for the **+📷
 Add photo** button in the photo area:
 
-- If the tree has **no photos** yet, you'll see a single dashed slot
-  reading *"+📷 Add photo"*.
-- If the tree has 1, 2 or 3 photos, the *"+📷 Add photo"* slot sits
-  beside them.
-- If the tree already has 4 photos (the maximum), no slot is shown.
+- If the tree has **0–3 photos**, a dashed slot reading *"+📷 Add photo"*
+  sits alongside them.
+- If the tree already has **4 or more photos**, the popup only shows the
+  first 4 (with a *"+N"* badge over the last one if there are more — tap
+  any thumbnail to browse the full set full-screen), and *"Add photo"*
+  folds into a small **+** button in the corner of the last thumbnail
+  instead, to save space.
 
-Tap the slot, choose *📁 Choose photo* or *📷 Take photo*, pick or take
-your picture, and the new photo appears in the popup once the upload
-finishes.
+There's no upper limit — add as many as you like.
+
+Tap the slot (or the **+** corner button), choose *📁 Choose photo* or
+*📷 Take photo*, pick or take your picture, and the new photo appears in
+the popup once the upload finishes.
 
 > 💡 The *"+📷 Add photo"* slot only appears on devices
 > [enrolled as contributors](12-trusted-contributors.md#enrolling-devices),

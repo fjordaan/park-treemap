@@ -42,9 +42,10 @@ If you'd rather have an open map where anyone can add trees, see
 Same reason as above — the slot is only shown to enrolled contributors.
 Visit your enrolment link once on this device.
 
-If the tree already has 4 photos (the maximum), the slot is hidden
-even for enrolled contributors — remove one in the spreadsheet's
-`Photos` column to make room.
+If the tree already has 4 or more photos, the dashed slot is replaced by
+a small **+** button in the corner of the last thumbnail instead (to
+save space) — it's still there, just smaller. There's no upper limit on
+photos per tree. See [docs/07](07-add-trees.md#adding-photos-to-an-existing-tree).
 
 ## I added a tree using my phone and its position isn't correct
 

@@ -94,11 +94,17 @@ use this method only can skip the `GITHUB_TOKEN` step in
 > **shared album** for the URL to be public — see
 > [docs/13](13-google-photos.md) for the step-by-step.
 
-> 💡 Linking to **iNaturalist** photos? Paste the photo's image URL
-> (ending in e.g. `/medium.jpg`) – any size works. The map automatically
-> loads a small version for the popup and the large version when the
-> photo is opened full-screen. Check the photo's licence first: CC-BY
-> licences require you to credit the photographer, e.g. in Notes.
+> ⚠️ **No attribution, ever.** The map has no field for a photographer's
+> name or a licence, and there's no plan to add one — by uploading a
+> photo (Option 1) you're accepting it'll show up anonymously, with no
+> credit.
+>
+> That matters even more for **Option 2**: before linking to someone
+> else's photo, make sure you actually have the right to use it — your
+> own photos, openly-licensed ones (e.g. CC0), or ones you have explicit
+> permission for. There's nowhere on the map to record a licence or a
+> credit next to it, so only link to a photo you'd be comfortable using
+> without either.
 
 ### Mixing the two
 
