@@ -45,8 +45,8 @@ The `Tags` and `Condition` columns understand a few values specially:
 - **`Self-sown`** — same idea: adds a *"Hide self-sown"* option.
 - **`TBC`** — the tree's marker becomes a question mark (still working out
   what species it is).
-- **`Highlight`** — the marker becomes a star (a tree you want visitors to
-  notice).
+- **`Highlight`** (or **`Notable`**) — the marker becomes a star (a tree you
+  want visitors to notice).
 - **`Dead`** condition — if the tree's `Condition` is `Dead`, the marker
   becomes a grey square regardless of any other tags.
 
