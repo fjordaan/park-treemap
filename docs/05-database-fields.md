@@ -93,6 +93,12 @@ use this method only can skip the `GITHUB_TOKEN` step in
 > **shared album** for the URL to be public — see
 > [docs/13](13-google-photos.md) for the step-by-step.
 
+> 💡 Linking to **iNaturalist** photos? Paste the photo's image URL
+> (ending in e.g. `/medium.jpg`) – any size works. The map automatically
+> loads a small version for the popup and the large version when the
+> photo is opened full-screen. Check the photo's licence first: CC-BY
+> licences require you to credit the photographer, e.g. in Notes.
+
 ### Mixing the two
 
 You can put both kinds in the same cell, comma-separated:
