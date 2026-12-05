@@ -16,6 +16,10 @@ A plain-English look back at how the map has grown since it launched in May
   longer need to set one afterwards via Edit.
 - **Double-tap to zoom** now works on iPhone, not just double-clicking on
   desktop.
+- **iNaturalist links.** A new *iNat link* column, after
+  *Wikipedia link*, shows as an "iNat" link in the tree's popup. To use it
+  on an existing map, insert a column with that exact name in your Trees
+  tab.
 - **iNaturalist photos load faster.** If you link to photos on
   iNaturalist, the popup now loads a small version and saves the large one
   for when you open the photo full-screen.
