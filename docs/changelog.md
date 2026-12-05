@@ -65,7 +65,7 @@ A plain-English look back at how the map has grown since it launched in May
 
 ## June – July 2026
 
-- **Reposition a tree** by dragging its pin to the correct spot, if it was
+- **Reposition a tree** by tapping its new spot on the map, if it was
   placed slightly wrong.
 - Scientific-name autocomplete suggests the matching common name while
   adding a tree.
