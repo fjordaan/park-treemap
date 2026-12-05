@@ -1511,7 +1511,7 @@
     <div class="feedback-status"></div>
   </div>
 
-  <div id="add-tree-backdrop" onclick="closeAddTreeModal()"></div>
+  <div id="add-tree-backdrop" onclick="requestCloseAddTreeModal()"></div>
   <div id="add-tree-modal">
     <div id="add-tree-handle"></div>
     <h3>Add a tree <span id="add-tree-coords-display"></span></h3>
@@ -1585,7 +1585,7 @@
     </form>
   </div>
 
-  <div id="edit-tree-backdrop" onclick="closeEditTreeModal()"></div>
+  <div id="edit-tree-backdrop" onclick="requestCloseEditTreeModal()"></div>
   <div id="edit-tree-modal">
     <div id="edit-tree-handle"></div>
     <h3 id="edit-tree-title">Edit tree</h3>
@@ -4193,6 +4193,7 @@
     document.getElementById('add-tree-backdrop').classList.add('open');
     document.getElementById('add-tree-modal').classList.add('open');
     hideClickMapToast();
+    addTreeFormSnapshot = treeFormState('add-tree-form');
     setTimeout(() => document.querySelector('#add-tree-form input[name=sci]').focus(), 350);
   }
 
@@ -4202,6 +4203,36 @@
     const open  = extra.style.display === 'none';
     extra.style.display = open ? '' : 'none';
     btn.textContent = open ? '\u2212 Less fields\u2026' : '+ More fields\u2026';
+  }
+
+  // ── Unsaved-changes guard for the Add/Edit tree modals ───────────────────────
+  // Clicking the backdrop or pressing Esc closes a modal; if its form has
+  // changed since it opened, ask first. (Cancel is a deliberate choice, so it
+  // closes without asking.) Tagify fields keep their tags in the underlying
+  // named input, so comparing named fields covers them too.
+  let addTreeFormSnapshot = null, editTreeFormSnapshot = null;
+
+  function treeFormState(formId) {
+    const form = document.getElementById(formId);
+    const fields = [...form.elements]
+      .filter(el => el.name && el.type !== 'hidden' && el.type !== 'file')
+      .map(el => [el.name, el.type === 'checkbox' ? el.checked : el.value]);
+    // Photos picked in Add tree live in pendingPhotos, not in a form field.
+    if (formId === 'add-tree-form') fields.push(['photos', pendingPhotos.map(p => p.filename)]);
+    return JSON.stringify(fields);
+  }
+
+  function okToDiscard(formId, snapshot) {
+    if (snapshot === null || treeFormState(formId) === snapshot) return true;
+    return confirm('Discard your changes to this tree?');
+  }
+
+  function requestCloseAddTreeModal() {
+    if (okToDiscard('add-tree-form', addTreeFormSnapshot)) closeAddTreeModal();
+  }
+
+  function requestCloseEditTreeModal() {
+    if (okToDiscard('edit-tree-form', editTreeFormSnapshot)) closeEditTreeModal();
   }
 
   function closeAddTreeModal() {
@@ -4618,6 +4649,7 @@
 
     document.getElementById('edit-tree-backdrop').classList.add('open');
     document.getElementById('edit-tree-modal').classList.add('open');
+    editTreeFormSnapshot = treeFormState('edit-tree-form');
     setTimeout(() => form.elements['sci'].focus(), 350);
   }
 
@@ -4996,8 +5028,8 @@
     if (isInfoModalOpen())             { closeInfoModal(); return; }
     if (isHistoryPanelOpen())          { closeHistoryPanel(); return; }
     if (isPickerOpen())                { closePicker(); return; }
-    if (isEditTreeModalOpen())         { closeEditTreeModal(); return; }
-    if (addTreeState === 'modal-open') { closeAddTreeModal(); return; }
+    if (isEditTreeModalOpen())         { requestCloseEditTreeModal(); return; }
+    if (addTreeState === 'modal-open') { requestCloseAddTreeModal(); return; }
     if (addTreeState === 'copy-mode')  { exitCopyMode(); return; }
     if (addTreeState === 'click-map-mode') { cancelAddTree(); return; }
     if (repositionTarget)              { cancelReposition(); return; }
