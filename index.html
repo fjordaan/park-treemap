@@ -2191,7 +2191,7 @@
       svg = squareIcon('#888888');
     } else if (tagKeys.includes('tbc')) {
       svg = questionIcon();
-    } else if (tagKeys.includes('highlight')) {
+    } else if (tagKeys.includes('highlight') || tagKeys.includes('notable')) {
       svg = starIcon(colour);
     } else if (tagKeys.some(t => /\bnew\b/.test(t))) {
       svg = diamondIcon(colour);
@@ -3495,6 +3495,13 @@
           }
         } catch (e) {}
       })();
+    } else {
+      try {
+        if (isInatHost(new URL(raw).host)) {
+          dateEl.textContent = 'iNaturalist';
+          dateEl.classList.add('visible');
+        }
+      } catch (e) {}
     }
     document.getElementById('lightbox-open').href = large;
     document.getElementById('lightbox-prev').disabled = lbIndex === 0;
