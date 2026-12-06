@@ -20,6 +20,8 @@ A plain-English look back at how the map has grown since it launched in May
   *Wikipedia link*, shows as an "iNat" link in the tree's popup, and a
   "Has iNat entry" filter appears under Other. To use it on an existing
   map, insert a column with that exact name in your Trees tab.
+- A **"Has number"** filter under Other shows only trees with something in
+  the Number column. It only appears on maps where some trees have a number.
 - **iNaturalist photos load faster.** If you link to photos on
   iNaturalist, the popup now loads a small version and saves the large one
   for when you open the photo full-screen.
