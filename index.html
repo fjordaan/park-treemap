@@ -1461,6 +1461,10 @@
           <input type="checkbox" id="filter-number" onchange="applyFilters()">
           Has number
         </label>
+        <label class="checkbox-item" id="filter-item-no-number" style="display:none">
+          <input type="checkbox" id="filter-no-number" onchange="applyFilters()">
+          Lacks number
+        </label>
         <label class="checkbox-item">
           <input type="checkbox" id="filter-show-labels" onchange="updateLabels()">
           Show labels
@@ -2584,6 +2588,7 @@
     showIf('filter-section-forms',      Object.keys(formBuckets).length   > 0);
     showIf('filter-item-inat',          trees.some(t => (t['iNat link'] || '').trim()));
     showIf('filter-item-number',        trees.some(t => String(t['Number'] ?? '').trim()));
+    showIf('filter-item-no-number',     trees.some(t => String(t['Number'] ?? '').trim()));
 
     // Insert "Non-native (hide)" filter after the Native checkbox, and a
     // "Hide self-sown" filter after the Self-sown checkbox. Both are
@@ -2723,6 +2728,7 @@
     if (document.getElementById('filter-no-photo').checked &&   tree['Photos']) return false;
     if (document.getElementById('filter-inat').checked && !(tree['iNat link'] || '').trim()) return false;
     if (document.getElementById('filter-number').checked && !String(tree['Number'] ?? '').trim()) return false;
+    if (document.getElementById('filter-no-number').checked && String(tree['Number'] ?? '').trim()) return false;
     if (document.getElementById('filter-hide-self-sown')?.checked) {
       const tags = parseTags(tree['Tags']);
       if (tags.some(tag => /\bself.sown\b/i.test(tag))) return false;
@@ -2804,6 +2810,7 @@
     if (document.getElementById('filter-no-photo').checked)  params.set('nophoto',  '1');
     if (document.getElementById('filter-inat').checked)      params.set('inat',     '1');
     if (document.getElementById('filter-number').checked)    params.set('number',   '1');
+    if (document.getElementById('filter-no-number').checked) params.set('nonumber', '1');
     if (document.getElementById('filter-hide-self-sown')?.checked) params.set('hidesselfsown', '1');
     if (document.getElementById('filter-non-native')?.checked) params.set('nonnative', '1');
     if (document.getElementById('filter-show-labels').checked) params.set('showlabels', '1');
@@ -2869,6 +2876,7 @@
     if (params.get('nophoto')   === '1') document.getElementById('filter-no-photo').checked  = true;
     if (params.get('inat')      === '1') document.getElementById('filter-inat').checked      = true;
     if (params.get('number')    === '1') document.getElementById('filter-number').checked    = true;
+    if (params.get('nonumber')  === '1') document.getElementById('filter-no-number').checked = true;
     const hideSelfSownEl = document.getElementById('filter-hide-self-sown');
     if (params.get('hidesselfsown') === '1' && hideSelfSownEl) hideSelfSownEl.checked = true;
     const nonNativeEl = document.getElementById('filter-non-native');
@@ -2887,7 +2895,7 @@
     document.getElementById('filter-sci').selectedIndex   = 0;
     document.getElementById('filter-common').selectedIndex = 0;
     document.getElementById('filter-short').selectedIndex  = 0;
-    document.querySelectorAll('.filter-tag, .filter-condition, .filter-form, #filter-photo, #filter-no-photo, #filter-inat, #filter-number, #filter-non-native, #filter-hide-self-sown, #filter-show-spread')
+    document.querySelectorAll('.filter-tag, .filter-condition, .filter-form, #filter-photo, #filter-no-photo, #filter-inat, #filter-number, #filter-no-number, #filter-non-native, #filter-hide-self-sown, #filter-show-spread')
       .forEach(el => { el.checked = false; });
     document.querySelectorAll('#filter-months input').forEach(cb => { cb.checked = false; });
     document.querySelectorAll('.month-btn').forEach(el => el.classList.remove('selected'));
