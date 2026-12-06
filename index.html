@@ -1391,7 +1391,7 @@
 
     <div class="filter-section" id="filter-search-row" style="display:none">
       <div class="filter-search-wrap">
-        <input type="text" id="filter-search" placeholder="Search trees by name or number" aria-label="Search trees by name or number" oninput="onSearchInput()">
+        <input type="text" id="filter-search" placeholder="Search trees by name, number or notes" aria-label="Search trees by name, number or notes" oninput="onSearchInput()">
         <button type="button" id="filter-search-clear" onclick="closeSearchFilter()" aria-label="Close search" title="Close search">&times;</button>
       </div>
     </div>
@@ -2704,7 +2704,7 @@
     if (searchTerm) {
       const haystack = [
         tree['Ref'], tree['Number'], tree['Scientific name'],
-        tree['Common name'], tree['Short name'], tree['Other names']
+        tree['Common name'], tree['Short name'], tree['Other names'], tree['Notes']
       ].filter(Boolean).join(' ').toLowerCase();
       if (!haystack.includes(searchTerm)) return false;
     }
