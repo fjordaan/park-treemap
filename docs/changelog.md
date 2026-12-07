@@ -28,6 +28,11 @@ A plain-English look back at how the map has grown since it launched in May
 - A couple of reliability fixes: the "Exclude dead" tree-count setting no
   longer gets stuck unticked, and shared tree links stay accurate even
   after a tree has been repositioned more than once.
+- **Show your own spreadsheet columns.** Added a `CUSTOM_FIELDS` setting in
+  `config.js` to show one of your own columns — e.g. your park's own
+  numbering scheme, or a species grouping — in the Add/Edit forms, the tree
+  popup, and/or as a dropdown filter, without editing `index.html`. See
+  [docs/05 Adding columns of your own](05-database-fields.md#adding-columns-of-your-own).
 
 ## November 2026
 

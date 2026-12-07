@@ -47,3 +47,12 @@ const MAP_ZOOM         = 17;
 // instead want the map fully open (anyone with the URL can add trees).
 // See docs/12-trusted-contributors.md.
 const ENABLE_CONTRIBUTOR_GATE = true;
+
+// — Your own spreadsheet columns —
+// Optional. Show one of your own columns in the Add/Edit forms, the tree
+// popup, and/or the Filters panel, without editing index.html. Each flag
+// defaults to false. See docs/05-database-fields.md#adding-columns-of-your-own.
+// const CUSTOM_FIELDS = [
+//   { column: 'FCF number', label: 'FCF number', inForm: true, inPopup: true },
+//   { column: 'Group',      label: 'Group',      inFilter: true },
+// ];
