@@ -56,3 +56,9 @@ const ENABLE_CONTRIBUTOR_GATE = true;
 //   { column: 'FCF number', label: 'FCF number', inForm: true, inPopup: true },
 //   { column: 'Group',      label: 'Group',      inFilter: true },
 // ];
+
+// Optional, off by default. When true, the desktop-only hover label (the
+// box shown next to the cursor when you mouse over a marker) appends to its
+// second line: 📷 if the tree has a photo, [iNat] if it has an iNat link,
+// and [Supp] if it's tagged "Supplementary".
+// const HOVER_LABEL_EXTRAS = true;

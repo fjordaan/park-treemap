@@ -1724,6 +1724,9 @@
   // CUSTOM_FIELDS is optional — older config.js files won't define it.
   const CUSTOM_FIELDS_LIST = typeof CUSTOM_FIELDS !== 'undefined' ? CUSTOM_FIELDS : [];
 
+  // HOVER_LABEL_EXTRAS is optional — older config.js files won't define it.
+  const HOVER_LABEL_EXTRAS_ON = typeof HOVER_LABEL_EXTRAS !== 'undefined' && !!HOVER_LABEL_EXTRAS;
+
   // POST helper for the Apps Script backend. A plain fetch() (no
   // mode:'no-cors') works fine against the deployed web app and its JSON
   // response is fully readable, so real failures — bad contributor token,
@@ -2223,7 +2226,7 @@
     let svg, anchorY = 12;
     if (condKey === 'dead') {
       svg = squareIcon('#888888');
-    } else if (tagKeys.includes('tbc')) {
+    } else if (tagKeys.includes('tbc') || tagKeys.includes('check now')) {
       svg = questionIcon(colour);
     } else if (tagKeys.includes('highlight') || tagKeys.includes('notable')) {
       svg = starIcon(colour);
@@ -3382,7 +3385,15 @@
       const sci = tree['Scientific name'] || '';
       const com = tree['Common name'] || '';
       const short = tree['Short name'] || sci;
-      const labelHtml = `<span class="lbl-sci">${sci}</span>${com ? `<span class="lbl-com">${com}</span>` : ''}`;
+      let comLine = com;
+      if (HOVER_LABEL_EXTRAS_ON) {
+        const badges = [];
+        if (parsePhotos(tree['Photos']).length) badges.push('📷');
+        if ((tree['iNat link'] || '').trim()) badges.push('[iNat]');
+        if (parseTags(tree['Tags']).some(t => tagKey(t) === 'supplementary')) badges.push('[Supp]');
+        if (badges.length) comLine = (comLine ? comLine + ' ' : '') + badges.join(' ');
+      }
+      const labelHtml = `<span class="lbl-sci">${sci}</span>${comLine ? `<span class="lbl-com">${comLine}</span>` : ''}`;
       marker.bindTooltip(short, { permanent: true, direction: 'right', className: 'tree-label', opacity: 1, offset: [8, 0] });
       marker.on('mouseover', () => {
         const el = document.getElementById('hover-label');
