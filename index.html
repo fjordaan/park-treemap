@@ -2209,10 +2209,10 @@
     return svgTag(`<rect x="8" y="8" width="8" height="8" fill="${fill}" stroke="white" stroke-width="1.5"/>`);
   }
 
-  function questionIcon() {
+  function questionIcon(fill) {
     return svgTag(
-      `<circle cx="12" cy="12" r="10" fill="white" stroke="#aaa" stroke-width="2"/>` +
-      `<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="#888" font-family="sans-serif">?</text>`
+      `<circle cx="12" cy="12" r="10" fill="${fill}" stroke="white" stroke-width="2"/>` +
+      `<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="bold" fill="white" font-family="sans-serif">?</text>`
     );
   }
 
@@ -2224,7 +2224,7 @@
     if (condKey === 'dead') {
       svg = squareIcon('#888888');
     } else if (tagKeys.includes('tbc')) {
-      svg = questionIcon();
+      svg = questionIcon(colour);
     } else if (tagKeys.includes('highlight') || tagKeys.includes('notable')) {
       svg = starIcon(colour);
     } else if (tagKeys.some(t => /\bnew\b/.test(t))) {
