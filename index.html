@@ -1417,6 +1417,8 @@
       </select>
     </div>
 
+    <div id="filter-custom-fields"></div>
+
     <div class="filter-section" id="filter-section-months" style="display:none">
       <span class="filter-label">Seasonal interest</span>
       <div class="month-grid" id="filter-months"></div>
@@ -1719,6 +1721,9 @@
   const GITHUB_PHOTOS_BASE_URL =
     `https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}/photos/`;
 
+  // CUSTOM_FIELDS is optional — older config.js files won't define it.
+  const CUSTOM_FIELDS_LIST = typeof CUSTOM_FIELDS !== 'undefined' ? CUSTOM_FIELDS : [];
+
   // POST helper for the Apps Script backend. A plain fetch() (no
   // mode:'no-cors') works fine against the deployed web app and its JSON
   // response is fully readable, so real failures — bad contributor token,
@@ -1813,7 +1818,28 @@
     populateInfoModal();
     applyContributorGate();
     buildTreeCountModal();
+    renderCustomFieldInputs();
   });
+
+  // Custom fields (CUSTOM_FIELDS in config.js) with inForm: true get one
+  // plain-text input each, appended into the existing "More fields…"
+  // sections of the Add and Edit tree modals (#add-tree-extra-fields /
+  // #edit-tree-extra-fields), named by index (custom_0, custom_1, …) to
+  // avoid clashing with the hardcoded field names already in those forms.
+  function renderCustomFieldInputs() {
+    const addContainer  = document.getElementById('add-tree-extra-fields');
+    const editContainer = document.getElementById('edit-tree-extra-fields');
+    CUSTOM_FIELDS_LIST.forEach((f, i) => {
+      if (!f.inForm) return;
+      const label = esc(f.label || f.column);
+      [addContainer, editContainer].forEach(container => {
+        if (!container) return;
+        const lbl = document.createElement('label');
+        lbl.innerHTML = `${label}<input name="custom_${i}" type="text">`;
+        container.appendChild(lbl);
+      });
+    });
+  }
 
   // Reflect contributor state into the DOM so CSS can hide gated controls.
   function applyContributorGate() {
@@ -2442,6 +2468,9 @@
       const ht = (tree['Height'] || '').toString().trim();
       if (ht) html += row('Height', ht, /^\d+(\.\d+)?$/.test(ht) ? 'm' : '');
     }
+    CUSTOM_FIELDS_LIST.forEach(f => {
+      if (f.inPopup) html += row(f.label || f.column, tree[f.column]);
+    });
     html += row('Notes',            tree['Notes']);
 
     const monthVals = (tree['Months (Seasonal interest)'] || '').split(',').map(m => m.trim()).filter(Boolean);
@@ -2574,6 +2603,45 @@
     fillCheckboxes('filter-tags',       tagBuckets,    'filter-tag');
     fillCheckboxes('filter-conditions', condBuckets,   'filter-condition');
     fillCheckboxes('filter-forms',      formBuckets,   'filter-form');
+
+    // Custom fields (CUSTOM_FIELDS in config.js) with inFilter: true get one
+    // dropdown each, built the same way as the Short name dropdown above.
+    // Hidden entirely (not just empty) when no tree has a value for that
+    // column, same rule as "Has number" and "Has iNat entry" below.
+    const customFilterContainer = document.getElementById('filter-custom-fields');
+    customFilterContainer.innerHTML = '';
+    CUSTOM_FIELDS_LIST.forEach((f, i) => {
+      if (!f.inFilter) return;
+      const counts = {};
+      for (const t of trees) {
+        const v = (t[f.column] || '').toString().trim();
+        if (v) counts[v] = (counts[v] || 0) + 1;
+      }
+      if (!Object.keys(counts).length) return;
+      const label = f.label || f.column;
+      const section = document.createElement('div');
+      section.className = 'filter-section';
+      const span = document.createElement('span');
+      span.className = 'filter-label';
+      span.textContent = label;
+      const select = document.createElement('select');
+      select.id = `filter-custom-${i}`;
+      select.className = 'filter-custom-select';
+      select.addEventListener('change', applyFilters);
+      const allOpt = document.createElement('option');
+      allOpt.value = '';
+      allOpt.textContent = `All ${label} (${Object.keys(counts).length})`;
+      select.appendChild(allOpt);
+      for (const [name, count] of Object.entries(counts).sort()) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = `${name} (${count})`;
+        select.appendChild(opt);
+      }
+      section.appendChild(span);
+      section.appendChild(select);
+      customFilterContainer.appendChild(section);
+    });
 
     // Reveal filter sections only when their underlying column has any
     // content — adopters with no Tags/Condition/Form data yet don't see
@@ -2710,6 +2778,12 @@
     if (sciFilter    && tree['Scientific name'] !== sciFilter)    return false;
     if (commonFilter && tree['Common name']     !== commonFilter) return false;
     if (shortFilter  && tree['Short name']      !== shortFilter)  return false;
+    for (let i = 0; i < CUSTOM_FIELDS_LIST.length; i++) {
+      const f = CUSTOM_FIELDS_LIST[i];
+      if (!f.inFilter) continue;
+      const sel = document.getElementById(`filter-custom-${i}`);
+      if (sel && sel.value && (tree[f.column] || '').toString().trim() !== sel.value) return false;
+    }
     const searchTerm = document.getElementById('filter-search').value.trim().toLowerCase();
     if (searchTerm) {
       const haystack = [
@@ -2798,6 +2872,11 @@
     if (sci)    params.set('sci',    sci);
     if (common) params.set('common', common);
     if (short)  params.set('short',  short);
+    CUSTOM_FIELDS_LIST.forEach((f, i) => {
+      if (!f.inFilter) return;
+      const sel = document.getElementById(`filter-custom-${i}`);
+      if (sel && sel.value) params.set(`cf${i}`, sel.value);
+    });
     const search = document.getElementById('filter-search').value.trim();
     if (search) params.set('search', search);
     const tags  = [...document.querySelectorAll('.filter-tag:checked')].map(cb => cb.value);
@@ -2855,6 +2934,12 @@
     const sci = params.get('sci');     if (sci)    document.getElementById('filter-sci').value    = sci;
     const common = params.get('common'); if (common) document.getElementById('filter-common').value = common;
     const short  = params.get('short');  if (short)  document.getElementById('filter-short').value  = short;
+    CUSTOM_FIELDS_LIST.forEach((f, i) => {
+      if (!f.inFilter) return;
+      const val = params.get(`cf${i}`);
+      const sel = document.getElementById(`filter-custom-${i}`);
+      if (val && sel) sel.value = val;
+    });
     const search = params.get('search');
     if (search) {
       document.getElementById('filter-search').value = search;
@@ -2895,6 +2980,7 @@
     document.getElementById('filter-sci').selectedIndex   = 0;
     document.getElementById('filter-common').selectedIndex = 0;
     document.getElementById('filter-short').selectedIndex  = 0;
+    document.querySelectorAll('.filter-custom-select').forEach(sel => { sel.selectedIndex = 0; });
     document.querySelectorAll('.filter-tag, .filter-condition, .filter-form, #filter-photo, #filter-no-photo, #filter-inat, #filter-number, #filter-no-number, #filter-non-native, #filter-hide-self-sown, #filter-show-spread')
       .forEach(el => { el.checked = false; });
     document.querySelectorAll('#filter-months input').forEach(cb => { cb.checked = false; });
@@ -4609,6 +4695,11 @@
     form.elements['year_died'].value        = tree['Year died']         || '';
     form.elements['spread'].value = tree['Spread'] || '';
     form.elements['height'].value = tree['Height'] || '';
+    CUSTOM_FIELDS_LIST.forEach((f, i) => {
+      if (!f.inForm) return;
+      const el = form.elements[`custom_${i}`];
+      if (el) el.value = tree[f.column] || '';
+    });
     document.getElementById('edit-tree-status').textContent = '';
     document.getElementById('btn-edit-tree-submit').disabled = false;
 
@@ -4742,6 +4833,13 @@
       tree:             sciVal || comVal || '(unknown)'
     };
 
+    const editCustomFields = {};
+    CUSTOM_FIELDS_LIST.forEach((f, i) => {
+      if (!f.inForm) return;
+      editCustomFields[f.column] = (form.elements[`custom_${i}`]?.value || '').trim();
+    });
+    if (Object.keys(editCustomFields).length) payload.customFields = editCustomFields;
+
     if (spreadOn()) {
       for (const [key, label, eg] of [['spread', 'Spread', '12.5'], ['height', 'Height', '18']]) {
         const raw = form.elements[key].value.trim();
@@ -4779,6 +4877,9 @@
         tree['Condition']         = payload.condition;
         if (payload.spread !== undefined) tree['Spread'] = payload.spread;
         if (payload.height !== undefined) tree['Height'] = payload.height;
+        if (payload.customFields) {
+          Object.entries(payload.customFields).forEach(([col, val]) => { tree[col] = val; });
+        }
 
         const popup = markers.get(tree)?.getPopup();
         if (popup) popup.setContent(buildPopup(tree));
@@ -4981,6 +5082,12 @@
       photos:           photoPaths.join(', '),
       tree:             addSciVal || addComVal || '(unknown)'
     };
+    const addCustomFields = {};
+    CUSTOM_FIELDS_LIST.forEach((f, i) => {
+      if (!f.inForm) return;
+      addCustomFields[f.column] = (form.elements[`custom_${i}`]?.value || '').trim();
+    });
+    if (Object.keys(addCustomFields).length) payload.customFields = addCustomFields;
     status.innerHTML = withSpinner('Submitting…');
     try {
       await postToScript(payload);

@@ -166,6 +166,7 @@ function handleAddTree(data) {
   set('Form',              data.form_field);
   set('Condition',         data.condition);
   set('Photos',            data.photos);
+  Object.keys(data.customFields || {}).forEach(col => set(col, data.customFields[col]));
 
   sheet.appendRow(row);
 
@@ -478,6 +479,7 @@ function handleEditTree(data) {
   set('Condition',         data.condition);
   set('Spread',            data.spread);
   set('Height',            data.height);
+  Object.keys(data.customFields || {}).forEach(col => set(col, data.customFields[col]));
   appendHistory('editTree', data.ref, data.tree);
   return jsonResponse({ status: 'ok' });
 }

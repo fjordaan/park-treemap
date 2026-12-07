@@ -168,7 +168,32 @@ in the spreadsheet** and want to re-tidy, click any cell and use
 ## Adding columns of your own
 
 If you want to track something the template doesn't have — say, *Sponsor* or
-*Memorial dedication* — just add a new column. The map ignores columns it
-doesn't recognise, so it won't break anything. You can also display them in
-your own way later by editing the popup logic in `index.html` (see
+*Memorial dedication* — just add a new column. Use **Insert column**
+(right-click an existing column header) rather than pasting a new one in:
+inserting keeps the row-2 `Ref` and `Google Maps link` formulas pointing at
+the right columns. Where you insert it otherwise doesn't matter — the map
+and the Apps Script both find columns by name, not position.
+
+The map ignores columns it doesn't recognise by default, so adding one won't
+break anything. To actually show it — in the Add/Edit forms, the tree popup,
+and/or as a dropdown filter — add it to `CUSTOM_FIELDS` in `config.js`:
+
+```js
+const CUSTOM_FIELDS = [
+  { column: 'Sponsor', label: 'Sponsor', inForm: true, inPopup: true },
+  { column: 'Group',   label: 'Group',   inFilter: true },
+];
+```
+
+`column` must match the spreadsheet header exactly. Each of `inForm`,
+`inPopup`, `inFilter` defaults to `false` — turn on only what you need.
+`inForm` adds a plain-text field to **both** the Add-tree and Edit-tree
+forms (inside their "More fields…" section) — there's no way to show it on
+only one of the two. `inForm` fields need you to redeploy your Apps Script
+once (see [Updating the Apps Script](11-keeping-up-to-date.md#updating-the-apps-script))
+before edits made in the forms actually save — `inPopup`/`inFilter` work
+immediately, no redeploy needed.
+
+For anything fancier than plain text — your own formatting, a tag-style
+multi-value field, etc. — edit the popup logic in `index.html` yourself (see
 `buildPopup` near the middle of the file).
