@@ -696,6 +696,7 @@
       line-height: 1.3;
     }
     .tree-label::before { display: none; }
+    .tree-label-number { font-weight: 400; }
     .park-marker-wrap {
       display: flex;
       align-items: center;
@@ -3385,6 +3386,8 @@
       const sci = tree['Scientific name'] || '';
       const com = tree['Common name'] || '';
       const short = tree['Short name'] || sci;
+      const number = (tree['Number'] || '').toString().trim();
+      const labelText = number ? `${short} <span class="tree-label-number">#${number}</span>` : short;
       let comLine = com;
       if (HOVER_LABEL_EXTRAS_ON) {
         const badges = [];
@@ -3394,7 +3397,7 @@
         if (badges.length) comLine = (comLine ? comLine + ' ' : '') + badges.join(' ');
       }
       const labelHtml = `<span class="lbl-sci">${sci}</span>${comLine ? `<span class="lbl-com">${comLine}</span>` : ''}`;
-      marker.bindTooltip(short, { permanent: true, direction: 'right', className: 'tree-label', opacity: 1, offset: [8, 0] });
+      marker.bindTooltip(labelText, { permanent: true, direction: 'right', className: 'tree-label', opacity: 1, offset: [8, 0] });
       marker.on('mouseover', () => {
         const el = document.getElementById('hover-label');
         el.innerHTML = labelHtml;
@@ -4896,7 +4899,9 @@
         if (popup) popup.setContent(buildPopup(tree));
 
         const newShort = payload.short_name || payload.sci || payload.common || ref;
-        markers.get(tree)?.getTooltip()?.setContent(newShort);
+        const newNumber = (tree['Number'] || '').toString().trim();
+        const newLabelText = newNumber ? `${newShort} <span class="tree-label-number">#${newNumber}</span>` : newShort;
+        markers.get(tree)?.getTooltip()?.setContent(newLabelText);
         updateLabels();
         updateSpreadCircles();
       }
