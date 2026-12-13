@@ -803,7 +803,7 @@
     .tree-popup .prop { color: #555; margin: 8px 0; line-height: 1.2; }
     .tree-popup .prop b { color: #1a1a1a; font-weight: 600; }
     .tree-popup .prop span { user-select: all; }
-    .tree-popup .notes-value {
+    .tree-popup .long-value {
       max-height: 150px; overflow-y: auto; margin-top: 2px;
       white-space: pre-wrap; overflow-wrap: break-word; user-select: all;
     }
@@ -2393,6 +2393,10 @@
     // Returns a line "Label: <b>Value</b> suffix" or '' if value is empty.
     const row = (label, value, suffix = '') =>
       value ? `<div class="prop"><b>${esc(label)}:</b> <span>${esc(value)}${suffix ? ' ' + suffix : ''}</span></div>` : '';
+    // Like row(), but for values that can run long (free text): label on its
+    // own line, value in a scrollable box capped at a fixed height below it.
+    const longRow = (label, value) =>
+      value ? `<div class="prop prop-long"><b>${esc(label)}:</b><div class="long-value">${esc(value)}</div></div>` : '';
 
     const age = calcAge(tree);
     const ageSuffix = age !== null ? `(Age: ${age})` : '';
@@ -2477,9 +2481,9 @@
       if (ht) html += row('Height', ht, /^\d+(\.\d+)?$/.test(ht) ? 'm' : '');
     }
     CUSTOM_FIELDS_LIST.forEach(f => {
-      if (f.inPopup) html += row(f.label || f.column, tree[f.column]);
+      if (f.inPopup) html += longRow(f.label || f.column, tree[f.column]);
     });
-    if (tree['Notes']) html += `<div class="prop prop-notes"><b>Notes:</b><div class="notes-value">${esc(tree['Notes'])}</div></div>`;
+    html += longRow('Notes', tree['Notes']);
 
     const monthVals = (tree['Months (Seasonal interest)'] || '').split(',').map(m => m.trim()).filter(Boolean);
     if (monthVals.length) {
