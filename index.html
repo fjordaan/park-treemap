@@ -135,6 +135,66 @@
     /* Set-spread mode: markers ignore the pointer so the click lands on the map. */
     #map.spread-mode .leaflet-marker-icon { pointer-events: none; }
     #map.spread-mode { cursor: crosshair; }
+    #map.height-tap-mode .leaflet-marker-icon { pointer-events: none; }
+    #map.height-tap-mode { cursor: crosshair; }
+
+    /* "Set height" panel: measuring height by the stick method */
+    #height-panel {
+      display: none; position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 1500; width: min(380px, calc(100% - 24px)); box-sizing: border-box;
+      background: #fff; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      padding: 8px 10px; font-size: 13px;
+    }
+    #height-panel.open { display: block; }
+    #height-panel .hp-handle { display: none; }
+    #height-panel .hp-title { padding: 4px 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #height-panel .hp-details { margin: 1px 0 8px; font-size: 13px; color: #555; }
+    #height-panel .hp-details summary { cursor: pointer; }
+    #height-panel .hp-details summary:hover { color: #000; }
+    #height-panel .hp-explain { color: #2a7ae2; }
+    #height-panel .hp-details summary:hover .hp-explain { text-decoration: underline; }
+    #height-panel .hp-explain::after { content: '(explain)'; }
+    #height-panel .hp-details[open] .hp-explain::after { content: '(hide)'; }
+    #height-panel .hp-help { padding: 4px 0; color: #444; font-size: 13px; line-height: 1.4; margin: 6px 0 0; }
+    #height-panel .hp-options { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    #height-panel .hp-options button, #height-panel .hp-enter button {
+      border: 1px solid #2a7ae2; background: #fff; color: #2a7ae2; border-radius: 4px;
+      padding: 5px 8px; font-size: 13px; cursor: pointer;
+    }
+    #height-panel .hp-options button.active { background: #2a7ae2; color: #fff; }
+    #height-panel .hp-options button svg { vertical-align: -2px; }
+    #height-panel .hp-enter { display: flex; align-items: center; gap: 4px; }
+    #height-panel .hp-enter input { width: 72px; padding: 4px 5px; font-size: 13px; border: 1px solid #bbb; border-radius: 4px; }
+    #height-panel .hp-enter button.hp-cancel { border-color: #bbb; color: #555; }
+    #height-panel .hp-enter button.hp-cancel:hover { border-color: #888; color: #000; }
+    #height-panel .hp-status { margin-top: 6px; color: #555; font-size: 12px; min-height: 0; }
+    #height-panel .hp-status:empty { display: none; }
+    /* Phones: a bottom sheet like Add/Edit tree, but with no backdrop, so the
+       map stays visible and tappable for "Tap on map". It covers the layers
+       and Filters buttons while open. */
+    @media (max-width: 767px) {
+      #height-panel {
+        display: block; position: fixed; bottom: 0; left: 0; right: 0; width: auto;
+        transform: translateY(100%); visibility: hidden;
+        transition: transform 0.3s ease, visibility 0s linear 0.3s;
+        border-radius: 14px 14px 0 0; box-shadow: 0 -2px 16px rgba(0,0,0,0.2);
+        padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); font-size: 14px;
+        z-index: 3001;
+      }
+      #height-panel.open { transform: translateY(0); visibility: visible; transition: transform 0.3s ease; }
+      #height-panel .hp-handle { display: block; width: 40px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 10px; }
+      #height-panel .hp-details { margin-bottom: 10px; }
+      #height-panel .hp-help { font-size: 13px; }
+      /* Two rows that always fit the width: [location][map], then
+         [distance … m][Set][Cancel]. */
+      #height-panel .hp-options { display: flex; flex-wrap: wrap; gap: 8px; }
+      #height-panel .hp-options > button { flex: 1 1 0; min-width: 0; }
+      #height-panel .hp-options button, #height-panel .hp-enter button { padding: 10px 8px; font-size: 14px; }
+      #height-panel .hp-enter { flex: 1 1 100%; display: flex; gap: 6px; min-width: 0; }
+      #height-panel .hp-enter input { flex: 1 1 0; min-width: 0; width: 0; padding: 9px 8px; font-size: 16px; }
+      #height-panel .hp-enter button { flex: none; padding-left: 12px; padding-right: 12px; }
+      #height-panel .hp-status { font-size: 13px; }
+    }
     body:not(.show-spread) .spread-field { display: none; }
     .tree-popup .set-spread-link { color: #2a7ae2; text-decoration: none; font-size: 12px; margin-left: 4px; }
     .tree-popup .set-spread-link:hover { text-decoration: underline; }
@@ -667,6 +727,10 @@
       transition: opacity 0.2s;
     }
     #add-toast.show { opacity: 1; }
+    /* The toast lets taps through to the map, except on its links (e.g. Cancel) */
+    #add-toast.show a { pointer-events: auto; }
+    #add-toast .toast-actions { display: flex; justify-content: center; gap: 4px; margin-top: 4px; }
+    #add-toast .toast-actions a { color: #fff; font-weight: 600; text-decoration: underline; padding: 6px 10px; }
 
     #hover-label {
       display: none;
@@ -697,6 +761,12 @@
     }
     .tree-label::before { display: none; }
     .tree-label-number { font-weight: 400; }
+    /* Height tag: a small pill in the tree's marker colour */
+    .tree-label .lbl-height {
+      display: inline-block; font-size: 10.5px; font-weight: 700; line-height: 1.35;
+      padding: 0 4px; border-radius: 3px; text-shadow: none;
+      box-shadow: 0 0 0 1px rgba(255,255,255,.85), 0 1px 2px rgba(0,0,0,.35);
+    }
     .park-marker-wrap {
       display: flex;
       align-items: center;
@@ -1313,6 +1383,27 @@
   <div id="map-loading"><div id="map-loading-spinner"></div><span>Loading tree data…</span></div>
   <div id="map-dim" onclick="togglePanel()"></div>
   <div id="add-toast">Copied!</div>
+  <div id="height-panel" role="dialog" aria-label="Measure tree height">
+    <div class="hp-handle"></div>
+    <div class="hp-title">Set height: <span id="hp-tree"></span></div>
+    <details class="hp-details" id="hp-details">
+      <summary>Set tree's height to your distance from the tree <span class="hp-explain"></span></summary>
+      <p class="hp-help">Forester's method: hold a stick upright at arm's length, cut to the length from your eye
+        to your hand. Move until the stick exactly covers the tree, from base to top. Your
+        distance from the trunk is then the tree's height. Work on level ground, from a side
+        where the top is above the trunk.</p>
+    </details>
+    <div class="hp-options">
+      <button type="button" id="hp-location">&#128205; Current location</button>
+      <button type="button" id="hp-tap"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg> <span id="hp-tap-label">Click on map</span></button>
+      <form class="hp-enter" id="hp-enter">
+        <input type="number" id="hp-distance" inputmode="decimal" step="any" min="0" placeholder="e.g. 14" aria-label="Distance in metres"> m
+        <button type="submit">Set</button>
+        <button type="button" class="hp-cancel" id="hp-cancel">Cancel</button>
+      </form>
+    </div>
+    <div class="hp-status" id="hp-status"></div>
+  </div>
   <div id="hover-label"></div>
 
   <div class="map-header">
@@ -1478,7 +1569,11 @@
         </label>
         <label class="checkbox-item">
           <input type="checkbox" id="filter-show-spread" onchange="onShowSpreadChange()">
-          Show spread &amp; height
+          Show spread
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" id="filter-show-height" onchange="onShowSpreadChange()">
+          Show height
         </label>
       </div>
     </div>
@@ -2373,7 +2468,10 @@
   function calcAge(tree) {
     const planted = parseInt(tree['Year planted']) || parseInt(tree['Est. year planted']) || null;
     if (!planted) return null;
-    const endYear = parseInt(tree['Year died']) || new Date().getFullYear();
+    const died = parseInt(tree['Year died']);
+    // A dead tree with no Year died has an unknown age: counting to this year would overstate it
+    if (!died && (tree['Condition'] || '').trim() === 'Dead') return null;
+    const endYear = died || new Date().getFullYear();
     return endYear - planted;
   }
 
@@ -2466,10 +2564,10 @@
     };
     html += pillRow('Form',         tree['Form'],      tagPill);
     html += pillRow('Condition',    tree['Condition'], conditionPill);
-    // Spread and Height rows (only while "Show spread & height" is on): the
-    // values for everyone, plus "Set spread" on enrolled devices, even when
-    // there's no spread yet.
-    if (spreadOn()) {
+    // Spread and Height rows (only while "Show spread" or "Show height" is
+    // on): the values for everyone, plus "Set spread"/"Set height" on
+    // enrolled devices, even when there's no value yet.
+    if (sizeOn()) {
       const sp = (tree['Spread'] || '').toString().trim();
       const canSet = canContribute() && tree['Ref'];
       if (sp || canSet) {
@@ -2478,7 +2576,11 @@
           `</div>`;
       }
       const ht = (tree['Height'] || '').toString().trim();
-      if (ht) html += row('Height', ht, /^\d+(\.\d+)?$/.test(ht) ? 'm' : '');
+      if (ht || canSet) {
+        html += `<div class="prop"><b>Height:</b> ${ht ? `<span>${esc(ht)}${/^\d+(\.\d+)?$/.test(ht) ? ' m' : ''}</span>` : ''}` +
+          (canSet ? `<a href="#" class="set-spread-link" onclick="startHeightMode('${treeRef}'); return false;">Set height</a>` : '') +
+          `</div>`;
+      }
     }
     CUSTOM_FIELDS_LIST.forEach(f => {
       if (f.inPopup) html += longRow(f.label || f.column, tree[f.column]);
@@ -2762,11 +2864,14 @@
       conflictsWhen: () => [...document.querySelectorAll('.filter-form:checked')].some(cb => tagKey(cb.value) === 'bush') },
     { key: 'hedgeForm',     label: 'Exclude Form: Hedge',     match: t => tagKey(t['Form']) === 'hedge',
       conflictsWhen: () => [...document.querySelectorAll('.filter-form:checked')].some(cb => tagKey(cb.value) === 'hedge') },
+    { key: 'outsideBorder', label: 'Exclude Tag: Outside border', onlyIfUsed: true,
+      match: t => parseTags(t['Tags']).some(tag => tagKey(tag) === 'outside border'),
+      conflictsWhen: () => [...document.querySelectorAll('.filter-tag:checked')].some(cb => tagKey(cb.value) === 'outside border') },
   ];
   // Every page load starts from these defaults (Dead excluded). The choice
   // used to be saved in localStorage, which let an old "untick" (including
   // the automatic one when filtering on Condition: Dead) stick forever.
-  const EXCLUDE_DEFAULTS = { deadCondition: true, shrubForm: false, bushForm: false, hedgeForm: false };
+  const EXCLUDE_DEFAULTS = { deadCondition: true, shrubForm: false, bushForm: false, hedgeForm: false, outsideBorder: false };
   const excludeFilters = { ...EXCLUDE_DEFAULTS };
   try { localStorage.removeItem(EXCLUDE_FILTERS_KEY); } catch (e) {}
 
@@ -2861,6 +2966,41 @@
     updateSpreadCircles();
   }
 
+  // A marker's label: its short name and number ("Show labels"), its height
+  // ("Show height"), or both. '' when neither applies.
+  function labelText(tree) {
+    const parts = [];
+    if (document.getElementById('filter-show-labels').checked) {
+      const short = esc(tree['Short name'] || tree['Scientific name'] || '');
+      const number = (tree['Number'] || '').toString().trim();
+      parts.push(number ? `${short} <span class="tree-label-number">#${esc(number)}</span>` : short);
+    }
+    const ht = heightOn() ? (tree['Height'] || '').toString().trim() : '';
+    if (ht) {
+      const bg = colourToHex(markerColour(tree));
+      const [r, g, b] = [1, 3, 5].map(i => parseInt(bg.slice(i, i + 2), 16));
+      const fg = (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1a1a1a' : '#fff';
+      parts.push(`<span class="lbl-height" style="background:${bg};color:${fg}">${esc(ht)}${/^\d+(\.\d+)?$/.test(ht) ? ' m' : ''}</span>`);
+    }
+    return parts.filter(Boolean).join(' ');
+  }
+
+  // Any CSS colour the scheme produces (hsl(...) or #hex) as #rrggbb
+  function colourToHex(c) {
+    if (!c) return '#888888';
+    if (/^#[0-9a-f]{6}$/i.test(c)) return c.toLowerCase();
+    const m = c.match(/^hsl\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*\)$/i);
+    if (!m) return '#888888';
+    const h = +m[1], s = m[2] / 100, l = m[3] / 100;
+    const a = s * Math.min(l, 1 - l);
+    const f = n => {
+      const k = (n + h / 30) % 12;
+      const v = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return Math.round(v * 255).toString(16).padStart(2, '0');
+    };
+    return `#${f(0)}${f(8)}${f(4)}`;
+  }
+
   function updateLabels() {
     const bounds = map.getBounds();
     let inView = 0;
@@ -2868,14 +3008,15 @@
       if (map.hasLayer(marker) && bounds.contains(marker.getLatLng())) inView++;
     });
     const labelThreshold = window.innerWidth <= 767 ? 20 : 80;
-    const showLabels = document.getElementById('filter-show-labels').checked &&
-                       (map.getZoom() >= 19 || inView < labelThreshold);
-    markers.forEach((marker) => {
+    const zoomedIn = map.getZoom() >= 19 || inView < labelThreshold;
+    markers.forEach((marker, tree) => {
       if (!map.hasLayer(marker)) return;
       const tooltip = marker.getTooltip();
       if (!tooltip) return;
-      if (showLabels && !tooltip.isOpen()) marker.openTooltip();
-      else if (!showLabels && tooltip.isOpen()) marker.closeTooltip();
+      const text = zoomedIn ? labelText(tree) : '';
+      if (text && tooltip.getContent() !== text) tooltip.setContent(text);
+      if (text && !tooltip.isOpen()) marker.openTooltip();
+      else if (!text && tooltip.isOpen()) marker.closeTooltip();
     });
   }
 
@@ -2909,6 +3050,7 @@
     if (document.getElementById('filter-non-native')?.checked) params.set('nonnative', '1');
     if (document.getElementById('filter-show-labels').checked) params.set('showlabels', '1');
     if (spreadOn()) params.set('spread', '1');
+    if (heightOn()) params.set('height', '1');
     const month = getSelectedMonth();
     if (month) params.set('month', month);
     if (map.hasLayer(baseLayers['Satellite'])) params.set('satellite', '1');
@@ -2987,7 +3129,9 @@
     }
     if (params.get('satellite')   === '1') { baseLayers['Street map'].remove(); baseLayers['Satellite'].addTo(map); }
     if (params.get('showlabels') === '1') document.getElementById('filter-show-labels').checked = true;
-    if (params.get('spread') === '1') { document.getElementById('filter-show-spread').checked = true; onShowSpreadChange(); }
+    if (params.get('height') === '1') document.getElementById('filter-show-height').checked = true;
+    if (params.get('spread') === '1') document.getElementById('filter-show-spread').checked = true;
+    if (sizeOn()) onShowSpreadChange();
     applyFilters();
   }
 
@@ -2996,7 +3140,7 @@
     document.getElementById('filter-common').selectedIndex = 0;
     document.getElementById('filter-short').selectedIndex  = 0;
     document.querySelectorAll('.filter-custom-select').forEach(sel => { sel.selectedIndex = 0; });
-    document.querySelectorAll('.filter-tag, .filter-condition, .filter-form, #filter-photo, #filter-no-photo, #filter-inat, #filter-number, #filter-no-number, #filter-non-native, #filter-hide-self-sown, #filter-show-spread')
+    document.querySelectorAll('.filter-tag, .filter-condition, .filter-form, #filter-photo, #filter-no-photo, #filter-inat, #filter-number, #filter-no-number, #filter-non-native, #filter-hide-self-sown, #filter-show-labels, #filter-show-spread, #filter-show-height')
       .forEach(el => { el.checked = false; });
     document.querySelectorAll('#filter-months input').forEach(cb => { cb.checked = false; });
     document.querySelectorAll('.month-btn').forEach(el => el.classList.remove('selected'));
@@ -3057,6 +3201,11 @@
     document.getElementById('tree-count-modal-total').textContent =
       document.getElementById('tree-count-number')?.textContent ?? '0';
     EXCLUDE_OPTIONS.forEach(opt => {
+      if (opt.onlyIfUsed) {
+        const used = [...markers.keys()].some(opt.match);
+        document.getElementById(`exclude-opt-${opt.key}`).closest('label').style.display = used ? '' : 'none';
+        if (!used) return;
+      }
       const otherTrees = [];
       markers.forEach((marker, tree) => {
         if (!matchesFilters(tree)) return;
@@ -3396,9 +3545,6 @@
       marker.bindPopup(buildPopup(tree), { maxWidth: 320 });
       const sci = tree['Scientific name'] || '';
       const com = tree['Common name'] || '';
-      const short = tree['Short name'] || sci;
-      const number = (tree['Number'] || '').toString().trim();
-      const labelText = number ? `${short} <span class="tree-label-number">#${number}</span>` : short;
       let comLine = com;
       if (HOVER_LABEL_EXTRAS_ON) {
         const badges = [];
@@ -3408,7 +3554,7 @@
         if (badges.length) comLine = (comLine ? comLine + ' ' : '') + badges.join(' ');
       }
       const labelHtml = `<span class="lbl-sci">${sci}</span>${comLine ? `<span class="lbl-com">${comLine}</span>` : ''}`;
-      marker.bindTooltip(labelText, { permanent: true, direction: 'right', className: 'tree-label', opacity: 1, offset: [8, 0] });
+      marker.bindTooltip(labelText(tree), { permanent: true, direction: 'right', className: 'tree-label', opacity: 1, offset: [8, 0] });
       marker.on('mouseover', () => {
         const el = document.getElementById('hover-label');
         el.innerHTML = labelHtml;
@@ -4069,6 +4215,12 @@
     return !!document.getElementById('filter-show-spread')?.checked;
   }
 
+  function heightOn() {
+    return !!document.getElementById('filter-show-height')?.checked;
+  }
+  // Either filter shows the Spread and Height rows in popups and the edit form
+  function sizeOn() { return spreadOn() || heightOn(); }
+
   function markerFor(ref) {
     let hit = null;
     markers.forEach((m, t) => { if (!hit && t['Ref'] === ref) hit = { tree: t, marker: m }; });
@@ -4094,12 +4246,14 @@
     });
   }
 
+  // Runs when "Show spread" or "Show height" changes
   function onShowSpreadChange() {
-    document.body.classList.toggle('show-spread', spreadOn());
-    if (!spreadOn()) cancelSpreadMode();
-    // Popups are built once per marker, so rebuild them for the new rows.
+    document.body.classList.toggle('show-spread', sizeOn());
+    if (!sizeOn()) { cancelSpreadMode(); cancelHeightMode(); }
+    // Popups are built once per marker, so rebuild them for the Spread/Height rows.
     markers.forEach((marker, tree) => marker.setPopupContent(buildPopup(tree)));
     updateSpreadCircles();
+    updateLabels();
   }
 
   function startSpreadMode(ref) {
@@ -4197,6 +4351,207 @@
     });
     container.addEventListener('pointercancel', () => { touchActive = false; });
   })();
+
+  // ── Height by the stick method: "Set height" ─────────────────────────────────
+  // With an arm's-reach stick that just covers the tree, the tree's height
+  // equals your distance from the trunk. The panel offers three ways to give
+  // that distance: your GPS position, a tap on the map, or a typed number.
+  const HEIGHT_MAX_DISTANCE_M = 60;
+  const HEIGHT_MAX_GPS_ACCURACY_M = 15;
+  let heightTarget = null; // { tree, centre, tapping, line } while the panel is open
+
+  function heightStatus(text) {
+    document.getElementById('hp-status').textContent = text || '';
+  }
+
+  function startHeightMode(ref) {
+    if (!canContribute()) return;
+    const hit = markerFor(ref);
+    if (!hit) return;
+    cancelSpreadMode();
+    cancelHeightMode();
+    const { tree, marker } = hit;
+    marker.closePopup();
+    const centre = marker.getLatLng();
+    // Leave the view alone: it's probably the one the user wants, showing both them and the tree
+    heightTarget = { tree, centre, tapping: false, pending: null, line: null, spot: null };
+    document.getElementById('hp-tree').textContent = treeLabel(tree);
+    document.getElementById('hp-distance').value = '';
+    heightStatus('');
+    document.getElementById('hp-tap').classList.remove('active');
+    // Same wording rule as the Add tree buttons
+    document.getElementById('hp-tap-label').textContent = window.innerWidth <= 767 ? 'Tap on map' : 'Click on map';
+    document.getElementById('height-panel').classList.add('open');
+  }
+
+  function clearHeightSpot() {
+    if (!heightTarget) return;
+    heightTarget.pending = null;
+    if (heightTarget.line) { map.removeLayer(heightTarget.line); heightTarget.line = null; }
+    if (heightTarget.spot) { map.removeLayer(heightTarget.spot); heightTarget.spot = null; }
+  }
+
+  function stopHeightTapping() {
+    if (!heightTarget) return;
+    heightTarget.tapping = false;
+    clearHeightSpot();
+    document.getElementById('map').classList.remove('height-tap-mode');
+    document.getElementById('hp-tap').classList.remove('active');
+  }
+
+  function hideHeightToast() {
+    const toast = document.getElementById('add-toast');
+    clearTimeout(toastTimer);
+    toast.classList.remove('show');
+    toast.innerHTML = '';
+  }
+
+  function cancelHeightMode() {
+    if (!heightTarget) return;
+    if (heightTarget.tapping) hideHeightToast();
+    stopHeightTapping();
+    heightTarget = null;
+    const panel = document.getElementById('height-panel');
+    panel.classList.remove('open');
+    document.getElementById('hp-details').open = false;
+  }
+
+  // Like Add tree's "Tap on map": hide the panel to free the screen and show the
+  // instruction briefly. The tap then gets a Confirm / Retry / Cancel toast.
+  function startHeightTapping() {
+    if (!heightTarget) return;
+    heightTarget.tapping = true;
+    clearHeightSpot();
+    document.getElementById('map').classList.add('height-tap-mode');
+    document.getElementById('height-panel').classList.remove('open');
+    heightTapToast('');
+  }
+
+  function heightTapToast(extra) {
+    const toast = document.getElementById('add-toast');
+    const verb = window.innerWidth <= 767 ? 'Tap' : 'Click';
+    toast.innerHTML = `${extra ? esc(extra) + '<br>' : ''}${verb} where you were standing<span id="height-tap-dist"></span>`;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), extra ? 5000 : 4000);
+  }
+
+  function drawHeightLine(latlng) {
+    if (!heightTarget.line) {
+      heightTarget.line = L.polyline([heightTarget.centre, latlng], {
+        color: '#2a7ae2', weight: 2, dashArray: '5 5', interactive: false
+      }).addTo(map);
+    } else {
+      heightTarget.line.setLatLngs([heightTarget.centre, latlng]);
+    }
+  }
+
+  // Desktop: the dashed line follows the pointer until a spot is placed
+  function previewHeightTap(latlng) {
+    if (!heightTarget || !heightTarget.tapping || heightTarget.pending) return;
+    drawHeightLine(latlng);
+    const out = document.getElementById('height-tap-dist');
+    if (out) out.textContent = ` (${map.distance(heightTarget.centre, latlng).toFixed(1)} m)`;
+  }
+
+  // A tap marks the spot, draws the line to the tree and asks to confirm.
+  // Tapping again while asking moves the spot.
+  function placeHeightSpot(latlng) {
+    if (!heightTarget || !heightTarget.tapping) return;
+    const d = map.distance(heightTarget.centre, latlng);
+    if (d < 0.5 || d > HEIGHT_MAX_DISTANCE_M) {
+      clearHeightSpot();
+      heightTapToast(d < 0.5 ? 'That is too close to the tree.'
+        : `That is ${Math.round(d)} m from the tree; the most allowed is ${HEIGHT_MAX_DISTANCE_M} m.`);
+      return;
+    }
+    heightTarget.pending = latlng;
+    drawHeightLine(latlng);
+    if (!heightTarget.spot) {
+      heightTarget.spot = L.circleMarker(latlng, {
+        radius: 7, color: '#fff', weight: 2.5, fillColor: '#2a7ae2', fillOpacity: 1, interactive: false
+      }).addTo(map);
+    } else {
+      heightTarget.spot.setLatLng(latlng);
+    }
+    const toast = document.getElementById('add-toast');
+    toast.innerHTML = `${d.toFixed(1)} m from the tree<div class="toast-actions">` +
+      `<a href="#" id="hc-confirm">Confirm</a><a href="#" id="hc-retry">Retry</a><a href="#" id="hc-cancel">Cancel</a></div>`;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    document.getElementById('hc-confirm').onclick = (ev) => {
+      ev.preventDefault();
+      if (heightTarget && heightTarget.pending) setHeightFromDistance(map.distance(heightTarget.centre, heightTarget.pending));
+    };
+    document.getElementById('hc-retry').onclick = (ev) => { ev.preventDefault(); clearHeightSpot(); heightTapToast(''); };
+    document.getElementById('hc-cancel').onclick = (ev) => { ev.preventDefault(); cancelHeightMode(); };
+  }
+
+  function heightUseCurrentLocation() {
+    if (!heightTarget) return;
+    stopHeightTapping();
+    if (!('geolocation' in navigator)) { heightStatus('Location is not available on this device.'); return; }
+    heightStatus('Finding your location…');
+    const target = heightTarget;
+    navigator.geolocation.getCurrentPosition(pos => {
+      if (heightTarget !== target) return;
+      const { latitude, longitude, accuracy } = pos.coords;
+      if (accuracy > HEIGHT_MAX_GPS_ACCURACY_M) {
+        heightStatus(`Location is only accurate to ±${Math.round(accuracy)} m, too rough for this. ` +
+          'Try again in a moment, or tap on the map instead.');
+        return;
+      }
+      setHeightFromDistance(map.distance(target.centre, L.latLng(latitude, longitude)), ` (location ±${Math.round(accuracy)} m)`);
+    }, err => {
+      if (heightTarget !== target) return;
+      heightStatus(err.code === 1 ? 'Location permission was refused.' : 'Could not get your location. Try again, or tap on the map.');
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  }
+
+  async function setHeightFromDistance(distance, note = '') {
+    if (!heightTarget) return;
+    // While tapping, the panel is hidden, so problems go in the toast and tapping carries on
+    const problem = heightTarget.tapping ? heightTapToast : heightStatus;
+    if (!(distance >= 0.5)) { problem('That is too close to the tree. Measure from further away.'); return; }
+    if (distance > HEIGHT_MAX_DISTANCE_M) {
+      problem(`That is ${Math.round(distance)} m from the tree; the most allowed is ${HEIGHT_MAX_DISTANCE_M} m.`);
+      return;
+    }
+    const { tree } = heightTarget;
+    const height = String(Math.round(distance * 10) / 10);
+    cancelHeightMode();
+    const ref = tree['Ref'];
+    const previous = tree['Height'];
+    tree['Height'] = height;
+    showToast(`Saving height: ${(+height).toFixed(1)} m…`);
+    try {
+      await postToScript({ action: 'editTree', token: readContributorToken(), ref, height, tree: treeLabel(tree) });
+      markers.get(tree)?.setPopupContent(buildPopup(tree));
+      updateLabels();
+      showToast(`Height set to ${(+height).toFixed(1)} m${note}`);
+    } catch (err) {
+      tree['Height'] = previous;
+      updateLabels();
+      showToast('Failed to save height: ' + err.message);
+    }
+  }
+
+  document.getElementById('hp-cancel').onclick = () => cancelHeightMode();
+  document.getElementById('hp-location').onclick = () => heightUseCurrentLocation();
+  document.getElementById('hp-tap').onclick = () => startHeightTapping();
+  document.getElementById('hp-enter').onsubmit = (e) => {
+    e.preventDefault();
+    stopHeightTapping();
+    const v = parseFloat(document.getElementById('hp-distance').value.replace(',', '.'));
+    if (isNaN(v)) { heightStatus('Enter the distance in metres, e.g. 14.5'); return; }
+    setHeightFromDistance(v);
+  };
+  map.getContainer().addEventListener('pointermove', (e) => {
+    if (heightTarget && heightTarget.tapping && e.pointerType === 'mouse') previewHeightTap(map.mouseEventToLatLng(e));
+  });
+  // Clicks and taps inside the panel must not reach the map.
+  L.DomEvent.disableClickPropagation(document.getElementById('height-panel'));
+  L.DomEvent.disableScrollPropagation(document.getElementById('height-panel'));
 
   // ── Reposition-tree mode ─────────────────────────────────────────────────────
   let repositionTarget = null; // { ref, tree, marker } while active
@@ -4869,7 +5224,7 @@
     });
     if (Object.keys(editCustomFields).length) payload.customFields = editCustomFields;
 
-    if (spreadOn()) {
+    if (sizeOn()) {
       for (const [key, label, eg] of [['spread', 'Spread', '12.5'], ['height', 'Height', '18']]) {
         const raw = form.elements[key].value.trim();
         if (raw) {
@@ -5143,6 +5498,7 @@
   // ── Map click handler (both copy-mode and click-map-mode) ────────────────────
   map.on('click', e => {
     if (spreadTarget) { finishSpreadMode(e.latlng); return; }
+    if (heightTarget && heightTarget.tapping) { placeHeightSpot(e.latlng); return; }
     if (addTreeState === 'copy-mode') {
       const lat = e.latlng.lat.toFixed(7);
       const lng = e.latlng.lng.toFixed(7);
@@ -5179,8 +5535,9 @@
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (spreadTarget)                  { cancelSpreadMode(); return; }
+    if (heightTarget)                  { cancelHeightMode(); return; }
     if (isInfoModalOpen())             { closeInfoModal(); return; }
-    if (isHistoryPanelOpen())          { closeHistoryPanel(); return; }
+    // The History panel stays open on Esc; only its × button closes it.
     if (isPickerOpen())                { closePicker(); return; }
     if (isEditTreeModalOpen())         { requestCloseEditTreeModal(); return; }
     if (addTreeState === 'modal-open') { requestCloseAddTreeModal(); return; }
