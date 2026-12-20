@@ -5,10 +5,13 @@ A plain-English look back at how the map has grown since it launched in May
 
 ## December 2026
 
-- **Tree spread and height.** Turn on "Show spread & height" in Filters to
-  see each tree's canopy drawn as a circle on the map, sized to its actual
-  spread. Enrolled contributors can click "Set spread" in a tree's popup and
-  click the edge of its canopy to record it.
+- **Tree spread and height.** Turn on "Show spread" in Filters to see each
+  tree's canopy drawn as a circle on the map, sized to its actual spread, or
+  "Show height" to label each measured tree with its height. Enrolled
+  contributors can click "Set spread" in a tree's popup and click the edge
+  of its canopy to record it, or "Set height" to estimate a tree's height
+  using the forester's stick method — give your distance from the tree via
+  GPS, a tap on the map, or a typed number.
 - Seasonal interest months, Form, and Condition now show as neat pills in
   the popup, and the links row is tidier – a pin icon for Google Maps, and
   tooltips on the short link labels.
