@@ -2495,6 +2495,12 @@
     // own line, value in a scrollable box capped at a fixed height below it.
     const longRow = (label, value) =>
       value ? `<div class="prop prop-long"><b>${esc(label)}:</b><div class="long-value">${esc(value)}</div></div>` : '';
+    // Free-text fields: a short value (one line's worth) stays on the label's
+    // line like row(); only longer values get longRow()'s own box.
+    const textRow = (label, value) => {
+      const v = (value || '').toString().trim();
+      return v.length <= 40 && !/\n/.test(v) ? row(label, v) : longRow(label, v);
+    };
 
     const age = calcAge(tree);
     const ageSuffix = age !== null ? `(Age: ${age})` : '';
@@ -2583,9 +2589,9 @@
       }
     }
     CUSTOM_FIELDS_LIST.forEach(f => {
-      if (f.inPopup) html += longRow(f.label || f.column, tree[f.column]);
+      if (f.inPopup) html += textRow(f.label || f.column, tree[f.column]);
     });
-    html += longRow('Notes', tree['Notes']);
+    html += textRow('Notes', tree['Notes']);
 
     const monthVals = (tree['Months (Seasonal interest)'] || '').split(',').map(m => m.trim()).filter(Boolean);
     if (monthVals.length) {
