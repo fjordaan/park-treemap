@@ -194,6 +194,10 @@ once (see [Updating the Apps Script](11-keeping-up-to-date.md#updating-the-apps-
 before edits made in the forms actually save — `inPopup`/`inFilter` work
 immediately, no redeploy needed.
 
+There's also `inLabel`, also `false` by default, which adds the column's value
+to the tree's label on the map (when labels are shown), after the Number,
+e.g. for a second ID your park keeps alongside the Number.
+
 For anything fancier than plain text — your own formatting, a tag-style
 multi-value field, etc. — edit the popup logic in `index.html` yourself (see
 `buildPopup` near the middle of the file).
