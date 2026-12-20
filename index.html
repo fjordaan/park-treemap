@@ -2979,7 +2979,12 @@
     if (document.getElementById('filter-show-labels').checked) {
       const short = esc(tree['Short name'] || tree['Scientific name'] || '');
       const number = (tree['Number'] || '').toString().trim();
-      parts.push(number ? `${short} <span class="tree-label-number">#${esc(number)}</span>` : short);
+      // Custom fields with inLabel: true (CUSTOM_FIELDS in config.js) follow
+      // the Number, e.g. a second ID a park keeps alongside it.
+      const extras = CUSTOM_FIELDS_LIST.filter(f => f.inLabel)
+        .map(f => (tree[f.column] || '').toString().trim()).filter(Boolean)
+        .map(v => ` <span class="tree-label-number">${esc(v)}</span>`).join('');
+      parts.push((number ? `${short} <span class="tree-label-number">#${esc(number)}</span>` : short) + extras);
     }
     const ht = heightOn() ? (tree['Height'] || '').toString().trim() : '';
     if (ht) {
