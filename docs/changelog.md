@@ -33,6 +33,9 @@ A plain-English look back at how the map has grown since it launched in May
   numbering scheme, or a species grouping — in the Add/Edit forms, the tree
   popup, and/or as a dropdown filter, without editing `index.html`. See
   [docs/05 Adding columns of your own](05-database-fields.md#adding-columns-of-your-own).
+- **Search covers your own popup columns too.** The search box now also
+  looks in any `CUSTOM_FIELDS` column shown in the popup, e.g. a
+  Description column, as well as names, numbers and Notes.
 
 ## November 2026
 

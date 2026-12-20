@@ -2954,7 +2954,10 @@
     if (searchTerm) {
       const haystack = [
         tree['Ref'], tree['Number'], tree['Scientific name'],
-        tree['Common name'], tree['Short name'], tree['Other names'], tree['Notes']
+        tree['Common name'], tree['Short name'], tree['Other names'], tree['Notes'],
+        // Custom fields shown in the popup (CUSTOM_FIELDS in config.js) are
+        // searched too, e.g. a park's Description column.
+        ...CUSTOM_FIELDS_LIST.filter(f => f.inPopup).map(f => tree[f.column])
       ].filter(Boolean).join(' ').toLowerCase();
       if (!haystack.includes(searchTerm)) return false;
     }
