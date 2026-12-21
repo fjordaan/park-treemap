@@ -2473,6 +2473,17 @@
     );
   }
 
+  // The user's own location: a stick figure instead of a generic dot
+  function userLocationIcon() {
+    return svgTag(
+      `<circle cx="12" cy="5.5" r="3" fill="#4a90e2" stroke="white" stroke-width="1"/>` +
+      `<path d="M12 8.5 L12 15 M12 10.5 L7.5 9 M12 10.5 L16.5 9 M12 15 L8 21 M12 15 L16 21"` +
+      ` stroke="#4a90e2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` +
+      `<path d="M12 8.5 L12 15 M12 10.5 L7.5 9 M12 10.5 L16.5 9 M12 15 L8 21 M12 15 L16 21"` +
+      ` stroke="white" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.7"/>`
+    );
+  }
+
   function makeIcon(tree, colour) {
     const tagKeys = parseTags(tree['Tags']).map(tagKey);
     const condKey = tagKey(tree['Condition']);
@@ -5730,12 +5741,8 @@
           interactive: false
         }).addTo(map);
 
-        locationDot = L.circleMarker(latlng, {
-          radius: 8,
-          color: 'white',
-          weight: 2,
-          fillColor: '#4a90e2',
-          fillOpacity: 1,
+        locationDot = L.marker(latlng, {
+          icon: L.divIcon({ className: '', html: userLocationIcon(), iconSize: [24, 24], iconAnchor: [12, 12] }),
           interactive: false
         }).addTo(map);
       } else {
