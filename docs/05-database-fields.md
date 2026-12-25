@@ -9,7 +9,8 @@ minute or two (after a refresh).
 
 | Column                  | What it's for                                                                                                       |
 |-------------------------|---------------------------------------------------------------------------------------------------------------------|
-| **Ref**                 | Unique reference for each tree. **Auto-filled by a sheet formula** — don't type into this column.                   |
+| **Ref**                 | Unique reference for each tree, computed from its coordinates. **Auto-filled by a sheet formula** — don't type into this column. Used as a fallback until a tree has a Tree ID (below).                   |
+| **Tree ID**              | A permanent ID, assigned automatically the first time a tree is added or edited through the map. **Don't type into this column.** Unlike Ref, it never changes — not even if the tree is later repositioned — so it's what a shared tree link keeps working against. Blank on a row nobody has touched through the map yet; that's expected, not a fault. |
 | **Number**              | A human-friendly number you assign to trees (e.g. an inventory number). Optional.                                   |
 | **Photos**              | Comma-separated photo references. See *Photos* below.                                                               |
 | **Scientific name**     | e.g. `Quercus robur`. The first word is the *genus*; the map colours each genus distinctly.                         |
@@ -65,8 +66,8 @@ throughout the app:
 - The original casing is preserved in the spreadsheet and in the popup pill
   for each tree — so a tree typed as `native` still shows `native` in its
   popup; only the filter row merges them.
-- The `Ref`, `Scientific name`, `Common name`, `Short name`, and `Photos`
-  columns are **not** case-folded — they're matched exactly. (Scientific
+- The `Ref`, `Tree ID`, `Scientific name`, `Common name`, `Short name`, and
+  `Photos` columns are **not** case-folded — they're matched exactly. (Scientific
   names in particular should always use the standard capitalisation, e.g.
   `Quercus robur`, never `quercus robur`.)
 
@@ -145,6 +146,10 @@ overwritten. Fix:
 
 Only the **single cell at row 2** holds the formula — don't paste it
 down into other rows; that breaks the array projection.
+
+`Tree ID` is a plain column, not a formula, so it isn't affected by any of
+the above — it's simply written directly into each row's own cell by the
+app, once that row is first added or edited through the map.
 
 ## Keep the Trees tab first
 

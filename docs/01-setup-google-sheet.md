@@ -21,6 +21,10 @@ The template comes with:
   value for every tree row automatically.
   - **Tree data starts at row 3**, and the app appends new trees from
   there.
+  - A **`Tree ID`** column, left blank. It isn't a formula like `Ref` —
+  it's filled in by the app itself, the first time each row is added or
+  edited through the map, so don't type into it either. See
+  [docs/05](05-database-fields.md#columns) for what it's for.
 - A **`Feedback`** worksheet where comments submitted by users will appear.
 
 > ⚠️ **Don't overwrite the formula cells in row 2** of the `Ref` or
