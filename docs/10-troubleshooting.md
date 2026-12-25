@@ -53,7 +53,7 @@ When you add a tree with the **Use current location** button, it's placed using 
 
 Fortunately, this is a very easy problem to fix: 
 - On your computer (not your phone), view the map and click the incorrectly placed tree.
-- Copy its Ref (looks like `48344.21842`) to the clipboard. (Just click on the numbers to select it and `Ctrl / Cmd + C` 
+- Copy its Ref (a short code like `m1qabz`, or an older coordinate-based value like `48344.21842` for a tree nobody's touched since) to the clipboard. (Just click on it to select it and `Ctrl / Cmd + C`
 - Open the Google Sheet - there is a link to it in the map's About popup.
 - `Ctrl / Cmd + F` and paste in the Ref to find the right tree.
 - Go back to the map, and click the **Copy coords** button (it's next to the **Add a tree** button).
@@ -108,26 +108,26 @@ Other causes:
 - The repository is private and you've used the wrong token type. Use the
   fine-grained PAT scoped to that specific repo.
 
-## "Add a tree" submits but rows appear without Ref or Google Maps link
+## "Add a tree" submits but rows appear without OldRef or Google Maps link
 
-The ARRAYFORMULA cell at the top of the `Ref` or `Google Maps link`
+The ARRAYFORMULA cell at the top of the `OldRef` or `Google Maps link`
 column has been overwritten. Those single cells (row 2 of each column)
 populate the whole column — if one of them is gone, no row gets a value.
 
 To fix it, open the [template spreadsheet](https://docs.google.com/spreadsheets/d/1PVzp_l5RKAYZDWJrBaZ0418P7LMPQKsEIBxTov6Znd0/edit),
-click row 2 of the `Ref` column or the equivalent in `Google Maps
+click row 2 of the `OldRef` column or the equivalent in `Google Maps
 link`, copy the formula from the formula bar, and paste it back into
 row 2 of the same-named column in your own sheet. See
 [docs/05 → Don't touch these](05-database-fields.md#dont-touch-these)
 for the longer version.
 
-## A tree's `Tree ID` column is blank
+## A tree's `Ref` column is blank
 
-That's expected, not a fault — `Tree ID` only gets filled in the first
+That's expected, not a fault — `Ref` only gets filled in the first
 time that particular row is added or edited through the map. A tree typed
 straight into the sheet, or one nobody has touched since this feature
-shipped, just keeps showing a blank `Tree ID` and falling back to its
-`Ref` until then. It isn't an ARRAYFORMULA column, so there's no row-2
+shipped, just keeps showing a blank `Ref` and falling back to its
+`OldRef` until then. It isn't an ARRAYFORMULA column, so there's no row-2
 cell to repair here.
 
 ## The install banner doesn't appear / app won't install
