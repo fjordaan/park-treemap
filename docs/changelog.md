@@ -43,6 +43,10 @@ A plain-English look back at how the map has grown since it launched in May
   first time it's added or edited through the map, replacing its old
   coordinate-derived Ref as the thing a shared link points at. Once a tree
   has one, repositioning it never changes its link again.
+- The permanent ID column is now simply called **`Ref`** (previously
+  `Tree ID`), and the old coordinate-derived column is now **`OldRef`**
+  (previously `Ref`) — so the column name, the `?ref=` link, and the
+  popup's "Ref" label all mean the same thing again.
 
 ## November 2026
 

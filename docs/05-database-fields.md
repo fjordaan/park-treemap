@@ -9,7 +9,7 @@ minute or two (after a refresh).
 
 | Column                  | What it's for                                                                                                       |
 |-------------------------|---------------------------------------------------------------------------------------------------------------------|
-| **Tree ID**              | A permanent ID, assigned automatically the first time a tree is added or edited through the map. **Don't type into this column.** It never changes — not even if the tree is later repositioned — so it's what a shared tree link keeps working against. Blank on a row nobody has touched through the map yet; that's expected, not a fault. |
+| **Ref**                 | A permanent ID, assigned automatically the first time a tree is added or edited through the map. **Don't type into this column.** It never changes — not even if the tree is later repositioned — so it's what a shared tree link keeps working against. Blank on a row nobody has touched through the map yet; that's expected, not a fault. |
 | **Number**              | A human-friendly number you assign to trees (e.g. an inventory number). Optional.                                   |
 | **Photos**              | Comma-separated photo references. See *Photos* below.                                                               |
 | **Scientific name**     | e.g. `Quercus robur`. The first word is the *genus*; the map colours each genus distinctly.                         |
@@ -31,7 +31,7 @@ minute or two (after a refresh).
 | **iNat link**           | Full URL to this tree's observation on [iNaturalist](https://www.inaturalist.org), or to the species' page there. Shown as an *iNat* link in the popup. You can list several, comma-separated. |
 | **Identification link** | One or more comma-separated URLs that helped identify the tree, if different. E.g. [TreeGuideUK](https://www.treeguideuk.co.uk/) |
 | **Google Maps link**    | A link to the location on Google Maps. **Auto-filled by a sheet formula** — don't type into this column.            |
-| **Ref**                 | Unique reference for each tree, computed from its coordinates. **Auto-filled by a sheet formula** — don't type into this column. Used only as a fallback until a tree has a Tree ID (above); not something you need to look at. |
+| **OldRef**               | Legacy reference for each tree, computed from its coordinates. **Auto-filled by a sheet formula** — don't type into this column. Used only as a fallback until a tree has a Ref (above); not something you need to look at. |
 
 ## Special tags
 
@@ -66,7 +66,7 @@ throughout the app:
 - The original casing is preserved in the spreadsheet and in the popup pill
   for each tree — so a tree typed as `native` still shows `native` in its
   popup; only the filter row merges them.
-- The `Ref`, `Tree ID`, `Scientific name`, `Common name`, `Short name`, and
+- The `Ref`, `OldRef`, `Scientific name`, `Common name`, `Short name`, and
   `Photos` columns are **not** case-folded — they're matched exactly. (Scientific
   names in particular should always use the standard capitalisation, e.g.
   `Quercus robur`, never `quercus robur`.)
@@ -119,10 +119,10 @@ The map displays them in the order you list them.
 
 ## "Don't touch these"
 
-The `Ref` and `Google Maps link` columns are powered by a single
+The `OldRef` and `Google Maps link` columns are powered by a single
 `ARRAYFORMULA` cell at the top of each column (row 2). One cell projects
 the computed value into every row of that column, so as you add trees the
-Ref and Google Maps link fields fill in automatically.
+OldRef and Google Maps link fields fill in automatically.
 
 **Row 2 is reserved for these formula cells.** Tree data starts at
 **row 3**. Don't:
@@ -135,19 +135,19 @@ Ref and Google Maps link fields fill in automatically.
   "used" for the Apps Script's last-row check, so new trees end up
   appended far below where you expect).
 
-If a row appears **without** a Ref or Google Maps link, the
+If a row appears **without** an OldRef or Google Maps link, the
 ARRAYFORMULA cell at the top of one of the columns has been
 overwritten. Fix:
 
 1. Open the [template spreadsheet](https://docs.google.com/spreadsheets/d/1PVzp_l5RKAYZDWJrBaZ0418P7LMPQKsEIBxTov6Znd0/edit).
-2. Click row 2 of the `Ref` column (or the `Google Maps link` column,
+2. Click row 2 of the `OldRef` column (or the `Google Maps link` column,
    whichever is broken). Copy the formula from the formula bar at the top.
 3. Paste it into row 2 of the same-named column in your own sheet.
 
 Only the **single cell at row 2** holds the formula — don't paste it
 down into other rows; that breaks the array projection.
 
-`Tree ID` is a plain column, not a formula, so it isn't affected by any of
+`Ref` is a plain column, not a formula, so it isn't affected by any of
 the above — it's simply written directly into each row's own cell by the
 app, once that row is first added or edited through the map.
 

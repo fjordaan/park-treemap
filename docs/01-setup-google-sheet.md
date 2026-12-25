@@ -16,18 +16,18 @@ Give it a name like *"My Park trees"* and save it to your own Google Drive.
 The template comes with:
 
 - A **`Trees`** worksheet with all the required column headers in row 1.
-  - **Row 2** is reserved for two ARRAYFORMULA cells — one in the `Ref`
+  - **Row 2** is reserved for two ARRAYFORMULA cells — one in the `OldRef`
   column, one in the `Google Maps link` column. Each one computes its
   value for every tree row automatically.
   - **Tree data starts at row 3**, and the app appends new trees from
   there.
-  - A **`Tree ID`** column, left blank. It isn't a formula like `Ref` —
+  - A **`Ref`** column, left blank. It isn't a formula like `OldRef` —
   it's filled in by the app itself, the first time each row is added or
   edited through the map, so don't type into it either. See
   [docs/05](05-database-fields.md#columns) for what it's for.
 - A **`Feedback`** worksheet where comments submitted by users will appear.
 
-> ⚠️ **Don't overwrite the formula cells in row 2** of the `Ref` or
+> ⚠️ **Don't overwrite the formula cells in row 2** of the `OldRef` or
 > `Google Maps link` columns. They populate the entire column
 > automatically. If row 2 gets damaged, see
 > [docs/05](05-database-fields.md#dont-touch-these) for how to recover.
