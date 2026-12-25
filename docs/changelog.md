@@ -47,6 +47,10 @@ A plain-English look back at how the map has grown since it launched in May
   `Tree ID`), and the old coordinate-derived column is now **`OldRef`**
   (previously `Ref`) — so the column name, the `?ref=` link, and the
   popup's "Ref" label all mean the same thing again.
+- Edit, Delete, Add photo, Set spread, and Set height now show for every
+  tree, including one added by importing rows directly into the sheet
+  that hasn't been touched through the map yet — not just ones that
+  already had a Ref or OldRef.
 
 ## November 2026
 
