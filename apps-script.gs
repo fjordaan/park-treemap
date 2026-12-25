@@ -112,13 +112,15 @@ function handleFeedback(data) {
 // git or re-derives past state — every mutation below writes its own row at
 // the moment it happens. `count` is only meaningful for 'appendPhotos' (more
 // than one photo can be added in a single call); leave it undefined elsewhere.
-// `prevRef` is only meaningful for 'repositionTree' (Ref is lat/lng-derived,
-// so moving a tree changes it) — it records the Ref this tree had *before*
-// this particular move. Combined with handleRepositionTree's forward-rewrite
-// of this row's own 'Ref' column on every later move of the same tree,
-// `prevRef` always resolves to the tree's *current* Ref in a single lookup,
-// however many times it's moved since — see resolveStaleRef() in index.html,
-// which a stale shared/bookmarked tree URL falls back to.
+// `prevRef` is only meaningful for 'repositionTree' — it records this
+// tree's OldRef from just *before* this move (OldRef is lat/lng-derived, so
+// moving a tree changes it even after it has a permanent Ref), while `ref`
+// is the move's permanent Ref. A tree moved more than once since getting a
+// Ref ends up with one History row per move, each linking that move's
+// pre-move OldRef to the same permanent Ref — so an old link resolves in
+// one lookup regardless of which of its past OldRefs it used, via
+// resolveStaleRef() in index.html, which a stale shared/bookmarked tree
+// URL falls back to.
 function appendHistory(action, ref, treeLabel, count, prevRef) {
   const ss = SpreadsheetApp.openById(sheetId());
   let sheet = ss.getSheetByName(HISTORY_SHEET);
@@ -604,6 +606,13 @@ function handleRepositionTree(data) {
   if (row && row.error) return jsonResponse({ status: 'error', message: row.error });
   if (!row) return jsonResponse({ status: 'error', message: 'Tree not found: ' + data.ref });
 
+  // OldRef is still a lat/lng formula, so this move changes it — and links
+  // shared before permanent IDs use it. Record the OldRef from just *before*
+  // the move as Prev Ref, with the permanent Ref, so resolveStaleRef() can
+  // follow any old link to this tree however often it moves.
+  const oldRefCol = headers.indexOf('OldRef') + 1;
+  const prevRef = (oldRefCol && String(sheet.getRange(row.rowNum, oldRefCol).getValue() || '').trim()) || data.ref || '';
+
   // Migrates this tree onto the permanent-ID scheme the first time it's
   // touched, if it isn't on it already. Once a row has a Ref, moving it
   // is just a lat/lng update — the Ref (and every link built from it) is
@@ -622,7 +631,7 @@ function handleRepositionTree(data) {
   set('Latitude',  lat);
   set('Longitude', lng);
 
-  appendHistory('repositionTree', id, data.tree, undefined, data.ref);
+  appendHistory('repositionTree', id, data.tree, undefined, prevRef);
   return jsonResponse({ status: 'ok', id: id });
 }
 
