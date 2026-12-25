@@ -9,8 +9,7 @@ minute or two (after a refresh).
 
 | Column                  | What it's for                                                                                                       |
 |-------------------------|---------------------------------------------------------------------------------------------------------------------|
-| **Ref**                 | Unique reference for each tree, computed from its coordinates. **Auto-filled by a sheet formula** — don't type into this column. Used as a fallback until a tree has a Tree ID (below).                   |
-| **Tree ID**              | A permanent ID, assigned automatically the first time a tree is added or edited through the map. **Don't type into this column.** Unlike Ref, it never changes — not even if the tree is later repositioned — so it's what a shared tree link keeps working against. Blank on a row nobody has touched through the map yet; that's expected, not a fault. |
+| **Tree ID**              | A permanent ID, assigned automatically the first time a tree is added or edited through the map. **Don't type into this column.** It never changes — not even if the tree is later repositioned — so it's what a shared tree link keeps working against. Blank on a row nobody has touched through the map yet; that's expected, not a fault. |
 | **Number**              | A human-friendly number you assign to trees (e.g. an inventory number). Optional.                                   |
 | **Photos**              | Comma-separated photo references. See *Photos* below.                                                               |
 | **Scientific name**     | e.g. `Quercus robur`. The first word is the *genus*; the map colours each genus distinctly.                         |
@@ -32,6 +31,7 @@ minute or two (after a refresh).
 | **iNat link**           | Full URL to this tree's observation on [iNaturalist](https://www.inaturalist.org), or to the species' page there. Shown as an *iNat* link in the popup. You can list several, comma-separated. |
 | **Identification link** | One or more comma-separated URLs that helped identify the tree, if different. E.g. [TreeGuideUK](https://www.treeguideuk.co.uk/) |
 | **Google Maps link**    | A link to the location on Google Maps. **Auto-filled by a sheet formula** — don't type into this column.            |
+| **Ref**                 | Unique reference for each tree, computed from its coordinates. **Auto-filled by a sheet formula** — don't type into this column. Used only as a fallback until a tree has a Tree ID (above); not something you need to look at. |
 
 ## Special tags
 
@@ -140,9 +140,9 @@ ARRAYFORMULA cell at the top of one of the columns has been
 overwritten. Fix:
 
 1. Open the [template spreadsheet](https://docs.google.com/spreadsheets/d/1PVzp_l5RKAYZDWJrBaZ0418P7LMPQKsEIBxTov6Znd0/edit).
-2. Click cell A2 (Ref) or the corresponding cell in the Google Maps link
-   column. Copy the formula from the formula bar at the top.
-3. Paste it into the same cell in your own sheet.
+2. Click row 2 of the `Ref` column (or the `Google Maps link` column,
+   whichever is broken). Copy the formula from the formula bar at the top.
+3. Paste it into row 2 of the same-named column in your own sheet.
 
 Only the **single cell at row 2** holds the formula — don't paste it
 down into other rows; that breaks the array projection.

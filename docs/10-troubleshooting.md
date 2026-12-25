@@ -115,9 +115,9 @@ column has been overwritten. Those single cells (row 2 of each column)
 populate the whole column — if one of them is gone, no row gets a value.
 
 To fix it, open the [template spreadsheet](https://docs.google.com/spreadsheets/d/1PVzp_l5RKAYZDWJrBaZ0418P7LMPQKsEIBxTov6Znd0/edit),
-click cell A2 of the `Ref` column or the equivalent in `Google Maps
+click row 2 of the `Ref` column or the equivalent in `Google Maps
 link`, copy the formula from the formula bar, and paste it back into
-the same cell in your own sheet. See
+row 2 of the same-named column in your own sheet. See
 [docs/05 → Don't touch these](05-database-fields.md#dont-touch-these)
 for the longer version.
 
