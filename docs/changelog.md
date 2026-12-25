@@ -39,6 +39,10 @@ A plain-English look back at how the map has grown since it launched in May
 - **Search covers your own popup columns too.** The search box now also
   looks in any `CUSTOM_FIELDS` column shown in the popup, e.g. a
   Description column, as well as names, numbers and Notes.
+- **Permanent tree links.** Every tree now gets a short, permanent ID the
+  first time it's added or edited through the map, replacing its old
+  coordinate-derived Ref as the thing a shared link points at. Once a tree
+  has one, repositioning it never changes its link again.
 
 ## November 2026
 

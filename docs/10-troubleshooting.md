@@ -121,6 +121,15 @@ the same cell in your own sheet. See
 [docs/05 → Don't touch these](05-database-fields.md#dont-touch-these)
 for the longer version.
 
+## A tree's `Tree ID` column is blank
+
+That's expected, not a fault — `Tree ID` only gets filled in the first
+time that particular row is added or edited through the map. A tree typed
+straight into the sheet, or one nobody has touched since this feature
+shipped, just keeps showing a blank `Tree ID` and falling back to its
+`Ref` until then. It isn't an ARRAYFORMULA column, so there's no row-2
+cell to repair here.
+
 ## The install banner doesn't appear / app won't install
 
 PWA installation requires HTTPS. The default `*.github.io` URL is HTTPS by
