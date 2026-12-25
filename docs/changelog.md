@@ -51,6 +51,9 @@ A plain-English look back at how the map has grown since it launched in May
   tree, including one added by importing rows directly into the sheet
   that hasn't been touched through the map yet — not just ones that
   already had a Ref or OldRef.
+- The stick figure marking your own location is bolder and a little
+  larger, with a crisp white outline — easier to tell apart from tree
+  markers and to see on dark map tiles.
 
 ## November 2026
 
