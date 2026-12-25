@@ -56,6 +56,8 @@ A plain-English look back at how the map has grown since it launched in May
   markers and to see on dark map tiles.
 - Fixed a bug where an old shared link to a tree could stop working if
   the tree was moved more than once after it got a permanent link.
+- Fixed a bug where History panel entries for a tree with a permanent
+  link sometimes showed the tree's name without a link.
 
 ## November 2026
 

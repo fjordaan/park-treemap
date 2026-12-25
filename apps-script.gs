@@ -136,6 +136,20 @@ function appendHistory(action, ref, treeLabel, count, prevRef) {
     }
   }
   sheet.appendRow([new Date(), action, ref || '', treeLabel || '', count || '', prevRef || '']);
+
+  // Ref and Prev Ref as text: the map reads History through gviz, which
+  // types a column from most of its values and blanks the rest, so a mix
+  // of numeric OldRefs and permanent Refs would lose the Refs.
+  const appendedHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const last = sheet.getLastRow();
+  ['Ref', 'Prev Ref'].forEach(name => {
+    const c = appendedHeaders.indexOf(name) + 1;
+    if (c) {
+      const cell = sheet.getRange(last, c);
+      const v = cell.getValue();
+      cell.setNumberFormat('@').setValue(v === '' ? '' : String(v));
+    }
+  });
 }
 
 // ── Add tree ──────────────────────────────────────────────────────────────────
@@ -313,6 +327,22 @@ function backfillTreeIds() {
   }
   range.setValues(values);
   Logger.log('Assigned a Ref to ' + assigned + ' row(s); ' + used.size + ' total.');
+}
+
+// One-off, run by hand: rewrites History's Ref and Prev Ref columns as text
+// (see appendHistory). Safe to run again.
+function convertHistoryRefsToText() {
+  const sheet = SpreadsheetApp.openById(sheetId()).getSheetByName(HISTORY_SHEET);
+  if (!sheet || sheet.getLastRow() < 2) return;
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  ['Ref', 'Prev Ref'].forEach(name => {
+    const c = headers.indexOf(name) + 1;
+    if (!c) return;
+    const range = sheet.getRange(2, c, sheet.getLastRow() - 1, 1);
+    const vals = range.getDisplayValues(); // as shown, so 48033.21590 keeps its digits
+    range.setNumberFormat('@').setValues(vals);
+  });
+  Logger.log('History Ref / Prev Ref now stored as text.');
 }
 
 // ── Locate a tree row by Ref ──────────────────────────────────────────────────
