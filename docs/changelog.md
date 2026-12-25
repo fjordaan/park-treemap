@@ -54,6 +54,8 @@ A plain-English look back at how the map has grown since it launched in May
 - The stick figure marking your own location is bolder and a little
   larger, with a crisp white outline — easier to tell apart from tree
   markers and to see on dark map tiles.
+- Fixed a bug where an old shared link to a tree could stop working if
+  the tree was moved more than once after it got a permanent link.
 
 ## November 2026
 

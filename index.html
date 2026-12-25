@@ -2367,8 +2367,16 @@
   // resolve (e.g. stale after a reposition that predates this feature, or a
   // tree deleted since) — fail gracefully with a toast rather than a dead
   // link with no feedback.
-  function focusTreeFromHistory(ref) {
-    const found = focusTreeByRef(ref);
+  async function focusTreeFromHistory(ref) {
+    let found = focusTreeByRef(ref);
+    if (!found) {
+      // A History entry logged before this tree had a permanent Ref keeps
+      // the OldRef it was logged with, which stopped moving with the tree
+      // the moment it got one — fall back to the same stale-ref chain a
+      // `?ref=` link already uses.
+      const current = await resolveStaleRef(ref);
+      found = !!current && focusTreeByRef(current);
+    }
     if (!found) {
       showToast('This tree may have been moved or removed.');
       return;
@@ -3638,14 +3646,18 @@
     return false;
   }
 
-  // A shared/bookmarked tree URL (?ref=...) can go stale: Ref is derived
-  // from lat/lng, so repositioning a tree changes it. handleRepositionTree
-  // records the pre-move Ref in History's 'Prev Ref' column on that move's
-  // own row, and forward-rewrites that same row's 'Ref' column on every
-  // later move of the same tree — so a direct 'Prev Ref' match always gives
-  // the tree's current Ref in one lookup, however many times it's moved
-  // since. Returns the current Ref string, or null if nothing matches (tree
-  // never moved under this scheme, predates it, or was deleted).
+  // A shared/bookmarked tree URL (?ref=...) can go stale two ways: a tree
+  // with no permanent Ref yet whose OldRef (lat/lng-derived) changed when
+  // it moved, or — even after it has a permanent Ref — OldRef still
+  // changes on every later move, since that part of the sheet keeps
+  // computing it regardless. handleRepositionTree logs each move's
+  // pre-move OldRef in History's 'Prev Ref' column alongside the tree's
+  // permanent Ref (once it has one) on that same row, so a link built from
+  // any past OldRef resolves to the tree's current Ref, in one hop if it
+  // was built after the tree got a Ref, or a short chain of hops if it
+  // predates that. Returns the current Ref string, or null if nothing
+  // matches (tree never moved under this scheme, predates it, or was
+  // deleted).
   async function resolveStaleRef(ref) {
     const target = parseFloat(ref);
     if (isNaN(target)) return null;
@@ -3659,11 +3671,14 @@
       const prevRefCol = headers.indexOf('Prev Ref');
       const refCol = headers.indexOf('Ref');
       if (prevRefCol === -1 || refCol === -1) return null;
-      // Normally one lookup is enough (see above). But follow the chain of
-      // moves anyway, in case an earlier row's 'Ref' wasn't forward-rewritten
-      // (the rewrite used to compare Refs as text only, so it could miss a
-      // Ref stored as a number, e.g. 48098.2141 vs "48098.21410").
-      // `seen` stops a loop if a tree was moved back to an earlier position.
+      // Follow the chain of OldRef→Ref moves: each reposition logs the
+      // tree's OldRef from just before that move alongside its (unchanging)
+      // permanent Ref, so a link built from any of its past OldRefs
+      // resolves in one hop once it has a Ref — the loop only needs more
+      // than one hop for a tree moved several times before it ever got one.
+      // It ends the moment it reaches a permanent Ref (never a further
+      // OldRef), since that never changes again. `seen` stops a loop if a
+      // tree was moved back to an earlier position.
       const moves = rows.slice(1).map(r => [parseFloat(r[prevRefCol]), r[refCol]]);
       const seen = new Set([target]);
       let current = null, key = target;
@@ -3671,6 +3686,7 @@
         const hit = moves.find(([prev]) => prev === key);
         if (!hit) break;
         current = hit[1];
+        if (!current || current.indexOf('.') === -1) break; // a permanent Ref: the end
         key = parseFloat(current);
         if (isNaN(key) || seen.has(key)) break;
         seen.add(key);
