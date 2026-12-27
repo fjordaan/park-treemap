@@ -58,6 +58,9 @@ A plain-English look back at how the map has grown since it launched in May
   the tree was moved more than once after it got a permanent link.
 - Fixed a bug where History panel entries for a tree with a permanent
   link sometimes showed the tree's name without a link.
+- **Faster, more reliable photos.** Photos you've uploaded through the app
+  now load from a proper content delivery network instead of being linked
+  directly from GitHub, which could intermittently fail or load slowly.
 
 ## November 2026
 
