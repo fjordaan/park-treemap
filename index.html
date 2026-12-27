@@ -1818,8 +1818,15 @@
   <script src="config.js"></script>
   <script>
   // Derived from config.js — do not edit.
+  // jsDelivr's GitHub CDN serves the same files as raw.githubusercontent.com
+  // but through an actual CDN, which loads faster and far more reliably —
+  // raw.githubusercontent.com has no uptime guarantee and intermittently
+  // 503s/429s under load. A branch-pinned URL (@main) is rechecked against
+  // the repo every ~12h, which is fine for new photos (fetched fresh on
+  // first request) and harmless for deleted ones (the old link may keep
+  // resolving for a while, but nothing in the app still points at it).
   const GITHUB_PHOTOS_BASE_URL =
-    `https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}/photos/`;
+    `https://cdn.jsdelivr.net/gh/${GITHUB_REPO}@${GITHUB_BRANCH}/photos/`;
 
   // CUSTOM_FIELDS is optional — older config.js files won't define it.
   const CUSTOM_FIELDS_LIST = typeof CUSTOM_FIELDS !== 'undefined' ? CUSTOM_FIELDS : [];
@@ -2451,10 +2458,11 @@
     return GITHUB_PHOTOS_BASE_URL + rel;
   }
 
-  // raw.githubusercontent.com intermittently returns a transient error (seen
-  // as sporadic 503s) even though the file exists — an <img> never retries a
-  // failed load on its own, so one hiccup leaves a permanently broken photo
-  // until the whole page is reloaded. Retry a couple of times with a short
+  // A CDN-hosted image can still intermittently fail to load (seen as
+  // sporadic 503s from raw.githubusercontent.com, which this used to hit
+  // directly) even though the file exists — an <img> never retries a failed
+  // load on its own, so one hiccup leaves a permanently broken photo until
+  // the whole page is reloaded. Retry a couple of times with a short
   // backoff before giving up. Returns true if a retry was scheduled, false
   // once attempts are exhausted (caller should treat that as a final failure).
   function retryImgLoad(img, maxAttempts = 2) {
@@ -3817,8 +3825,8 @@
     const raw   = lbPhotos[lbIndex];
     // resolvePhotoUrl re-applies the Google Photos size suffix only when the
     // host is googleusercontent.com (and picks iNaturalist's 'large' size for
-    // iNaturalist URLs); for repo-hosted URLs (raw.githubusercontent…)
-    // it returns the URL unchanged. Using googlePhotoUrl here directly would
+    // iNaturalist URLs); for repo-hosted URLs it returns the URL unchanged
+    // (just rebased onto the CDN). Using googlePhotoUrl here directly would
     // append "=w1600" to non-Google URLs and break the request.
     const large = resolvePhotoUrl(raw, 'w1600');
     const img = document.getElementById('lightbox-img');
@@ -3829,7 +3837,7 @@
     img.src = large;
     const dateEl = document.getElementById('lightbox-date');
     dateEl.classList.remove('visible');
-    if (large.includes('raw.githubusercontent.com')) {
+    if (isRepoPhoto(raw)) {
       const capturedIndex = lbIndex;
       (async () => {
         try {
