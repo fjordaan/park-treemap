@@ -303,6 +303,7 @@
     .add-tree-btns button:hover { background: #e8e8e8; }
     .add-tree-btns button.active { background: #fdecea; border-color: #c0392b; color: #c0392b; }
     #btn-copy-coords svg { flex-shrink: 0; }
+    .locate-btn { display: flex !important; align-items: center; justify-content: center; color: #333; }
     #btn-add-tree-init { background: #e8f4ec; border-color: #5a9e7a; color: #3a6e52; }
     #btn-add-tree-init:hover { background: #d4ecdf; }
 
@@ -4389,6 +4390,7 @@
 
   // ── Add-tree method select ────────────────────────────────────────────────────
   function enterMethodSelect() {
+    map.closePopup();
     // On desktop, Current location is rarely useful (laptops have no GPS and
     // the user is almost never standing next to the tree). Skip the picker
     // and go straight to click-on-map mode.
@@ -4421,6 +4423,9 @@
   function enterClickMapMode() {
     addTreeState = 'click-map-mode';
     document.getElementById('map').classList.add('add-mode');
+    // If we know where the user is and they're in the park, zoom in on them:
+    // they're probably standing near the tree they want to add.
+    if (userLatLng && userInPark()) map.setView(userLatLng, Math.max(map.getZoom(), 19));
     if (window.innerWidth <= 767) {
       const panel = document.getElementById('panel');
       if (panel.classList.contains('open')) togglePanel();
@@ -4825,6 +4830,15 @@
     const toast = document.getElementById('add-toast');
     toast.classList.remove('show');
     toast.innerHTML = '';
+  }
+
+  // A Tagify field's tags, including any text typed but not yet turned into
+  // a tag. Some phone keyboards (Android especially) don't send the Enter or
+  // comma that would normally do that, so the typed tag was silently lost.
+  function tagifyValues(t) {
+    const pending = (t.DOM.input.textContent || '').trim();
+    if (pending) t.addTags(pending, true);
+    return t.value;
   }
 
   // ── Current location ─────────────────────────────────────────────────────────
@@ -5466,13 +5480,13 @@
       common:           comVal,
       short_name:       form.elements['short_name'].value.trim(),
       other_names:      form.elements['other_names'].value.trim(),
-      tags:             tagifyEditTags      ? tagifyEditTags.value.map(t => t.value).join(', ')          : '',
+      tags:             tagifyEditTags      ? tagifyValues(tagifyEditTags).map(t => t.value).join(', ')          : '',
       notes:            form.elements['notes'].value.trim(),
       year_planted:     form.elements['year_planted'].value.trim(),
       est_year_planted: form.elements['est_year_planted'].value.trim(),
       year_died:        form.elements['year_died'].value.trim(),
-      form_field:       tagifyEditFormField ? (tagifyEditFormField.value[0] || {}).value || ''            : '',
-      condition:        tagifyEditCondition ? (tagifyEditCondition.value[0] || {}).value || ''            : '',
+      form_field:       tagifyEditFormField ? (tagifyValues(tagifyEditFormField)[0] || {}).value || ''            : '',
+      condition:        tagifyEditCondition ? (tagifyValues(tagifyEditCondition)[0] || {}).value || ''            : '',
       // Post-edit name, so the History entry matches the tree as it'll
       // appear when its link is clicked.
       tree:             sciVal || comVal || '(unknown)'
@@ -5720,12 +5734,12 @@
       sci:              addSciVal,
       common:           addComVal,
       short_name:       form.elements['short_name'].value.trim(),
-      tags:             tagifyInstance  ? tagifyInstance.value.map(t => t.value).join(', ') : '',
+      tags:             tagifyInstance  ? tagifyValues(tagifyInstance).map(t => t.value).join(', ') : '',
       notes:            form.elements['notes'].value.trim(),
       year_planted:     form.elements['year_planted'].value.trim(),
       est_year_planted: form.elements['est_year_planted'].value.trim(),
-      form_field:       tagifyFormField ? (tagifyFormField.value[0] || {}).value || '' : '',
-      condition:        tagifyCondition ? (tagifyCondition.value[0] || {}).value || '' : '',
+      form_field:       tagifyFormField ? (tagifyValues(tagifyFormField)[0] || {}).value || '' : '',
+      condition:        tagifyCondition ? (tagifyValues(tagifyCondition)[0] || {}).value || '' : '',
       photos:           photoPaths.join(', '),
       tree:             addSciVal || addComVal || '(unknown)'
     };
@@ -5816,13 +5830,51 @@
   });
 
   // ── USER LOCATION ────────────────────────────────────────────────────────────
+  // Last known position of the user, or null. Used by the locate button and
+  // by Add a tree's tap-on-map mode.
+  let userLatLng = null;
+  let userLocationError = null;
+
+  // True if the user is within the park: inside the trees' bounds, plus a
+  // margin of about 20% so someone at the edge still counts.
+  function userInPark() {
+    if (!userLatLng) return false;
+    const pts = [...markers.values()].map(m => m.getLatLng());
+    if (!pts.length) return false;
+    return L.latLngBounds(pts).pad(0.2).contains(userLatLng);
+  }
+
   if ('geolocation' in navigator) {
     let locationDot      = null;
     let accuracyCircle   = null;
 
+    // "Centre on my location" button, under the zoom buttons.
+    const LocateControl = L.Control.extend({
+      options: { position: 'topleft' },
+      onAdd() {
+        const bar = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+        const a = L.DomUtil.create('a', 'locate-btn', bar);
+        a.href = '#';
+        a.title = 'Centre on my location';
+        a.setAttribute('role', 'button');
+        a.setAttribute('aria-label', 'Centre on my location');
+        a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg>';
+        L.DomEvent.disableClickPropagation(bar);
+        L.DomEvent.on(a, 'click', e => {
+          L.DomEvent.preventDefault(e);
+          if (userLatLng) map.setView(userLatLng, Math.max(map.getZoom(), 19));
+          else showToast(userLocationError ? 'Location unavailable: ' + userLocationError : 'Finding your location…');
+        });
+        return bar;
+      }
+    });
+    map.addControl(new LocateControl());
+
     navigator.geolocation.watchPosition(pos => {
       const { latitude: lat, longitude: lng, accuracy } = pos.coords;
       const latlng = [lat, lng];
+      userLatLng = latlng;
+      userLocationError = null;
 
       if (!locationDot) {
         accuracyCircle = L.circle(latlng, {
@@ -5842,7 +5894,7 @@
         locationDot.setLatLng(latlng);
         accuracyCircle.setLatLng(latlng).setRadius(accuracy);
       }
-    }, null, { enableHighAccuracy: true });
+    }, err => { userLocationError = err.message || 'permission denied'; }, { enableHighAccuracy: true });
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   </script>
