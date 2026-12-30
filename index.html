@@ -876,6 +876,13 @@
     .tree-popup .long-value {
       max-height: 150px; overflow-y: auto; margin-top: 2px;
       white-space: pre-wrap; overflow-wrap: break-word; user-select: all;
+      /* Leaflet sizes a popup by briefly forcing white-space:nowrap on its
+         whole content to measure a natural width, then clamps it to
+         maxWidth. This element's own pre-wrap overrides that nowrap, so
+         without a floor here it contributes ~0 to that measurement and the
+         popup shrinks to whatever its other (short) rows need — leaving a
+         long value wrapped into many lines inside a tall, narrow popup. */
+      min-width: 270px;
     }
     .watering-panel { background: #e8f4fb; border-radius: 4px; padding: 6px 8px; margin: 8px 0; }
     .watering-panel .prop { margin: 4px 0; }

@@ -61,6 +61,9 @@ A plain-English look back at how the map has grown since it launched in May
 - **Faster, more reliable photos.** Photos you've uploaded through the app
   now load from a proper content delivery network instead of being linked
   directly from GitHub, which could intermittently fail or load slowly.
+- Fixed a bug where a tree with a long Notes entry (or a long custom
+  field) could show up in a tall, narrow popup instead of a normal-width
+  one.
 
 ## November 2026
 
