@@ -5,6 +5,11 @@ A plain-English look back at how the map has grown since it launched in May
 
 ## December 2026
 
+- **Centre on my location.** A new button under the zoom buttons moves the
+  map to where you're standing. Starting "Add a tree" also closes any open
+  popup, and "Tap on map" zooms in on you if you're in the park.
+- Tags typed on a phone are no longer lost if the keyboard doesn't turn
+  them into a tag before you save.
 - **Tree spread and height.** Turn on "Show spread" in Filters to see each
   tree's canopy drawn as a circle on the map, sized to its actual spread, or
   "Show height" to label each measured tree with its height. Enrolled
